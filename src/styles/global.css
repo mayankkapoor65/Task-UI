@@ -28,6 +28,23 @@
   }
 }
 
+@keyframes flowPacketRight {
+  0% {
+    transform: translateX(-8px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(34px);
+    opacity: 0;
+  }
+}
+
 @keyframes fadeSlideUp {
   from {
     opacity: 0;
@@ -62,6 +79,11 @@
 
 .flow-packet {
   animation: flowPacket 2.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.flow-packet-x {
+  animation: flowPacketRight 1.1s cubic-bezier(0.2, 0, 0, 1) infinite;
   will-change: transform, opacity;
 }
 
@@ -103,7 +125,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flow-packet {
+  .flow-packet,
+  .flow-packet-x {
     animation: none;
     opacity: 0.7;
   }
