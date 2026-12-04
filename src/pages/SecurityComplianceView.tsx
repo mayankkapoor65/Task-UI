@@ -67,7 +67,7 @@ export function SecurityComplianceView({
                 </span>
                 <span className="font-mono text-mono-sm text-success">VERIFIED</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {SECURITY_POSTURE_METRICS.map((item) => (
                   <div
                     key={item.label}

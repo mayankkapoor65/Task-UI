@@ -53,11 +53,11 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
   }
 
   return (
-    <footer id="resources" className="bg-light-surface dark:bg-dark-surface-container-lowest py-12 lg:py-16">
+    <footer id="resources" className="bg-light-surface dark:bg-dark-surface-container-lowest py-10 lg:py-16">
       <div className="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-x-6 gap-y-8 lg:gap-10 pb-8 lg:pb-12 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
           {/* Brand Column */}
-          <div className="lg:col-span-4 flex flex-col gap-4">
+          <div className="col-span-2 md:col-span-4 lg:col-span-4 flex flex-col gap-3">
             <a
               href="#top"
               onClick={(e) => {
@@ -81,11 +81,11 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
           </div>
 
           {/* Platform Links */}
-          <div className="lg:col-span-2 flex flex-col gap-3">
+          <div className="col-span-1 lg:col-span-2 flex flex-col gap-3">
             <h4 className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
               Platform
             </h4>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2">
               {['Governance', 'Observability', 'Context Engineering', 'Inference Gateway'].map((label) => (
                 <li key={label}>
                   <a
@@ -104,11 +104,11 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
           </div>
 
           {/* Company Links */}
-          <div className="lg:col-span-2 flex flex-col gap-3">
+          <div className="col-span-1 lg:col-span-2 flex flex-col gap-3">
             <h4 className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
               Company
             </h4>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2">
               <li>
                 <a
                   href="#solutions-view"
@@ -155,11 +155,11 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
           </div>
 
           {/* Resources Links */}
-          <div className="lg:col-span-2 flex flex-col gap-3">
+          <div className="col-span-1 lg:col-span-2 flex flex-col gap-3">
             <h4 className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
               Resources
             </h4>
-            <ul className="flex flex-col gap-2.5">
+            <ul className="flex flex-col gap-2">
               <li>
                 <a
                   href="#architecture"
@@ -212,7 +212,7 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
           </div>
 
           {/* Connect */}
-          <div className="lg:col-span-2 flex flex-col gap-3">
+          <div className="col-span-1 lg:col-span-2 flex flex-col gap-3">
             <h4 className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
               Connect
             </h4>
@@ -248,11 +248,11 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="pt-6 lg:pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <p className="font-body text-body-sm text-light-outline dark:text-dark-outline">
             © 2026 Ritvam AI. All rights reserved.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <a
               href="#resources"
               className="font-body text-body-sm text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface"

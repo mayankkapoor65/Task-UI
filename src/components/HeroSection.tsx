@@ -57,10 +57,10 @@ export function HeroSection({ onOpenDemoModal }: HeroSectionProps) {
               </a>
             </div>
 
-            <div className="w-full pt-6 mt-2 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/40 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="w-full pt-6 mt-2 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/40 grid grid-cols-3 gap-3 sm:gap-4">
               {HERO_TELEMETRY.map((item) => (
-                <div key={item.label} className="flex flex-col gap-1">
-                  <span className="font-mono text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                <div key={item.label} className="flex flex-col gap-1 min-w-0">
+                  <span className="font-mono text-title-sm sm:text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
                     {item.value}
                   </span>
                   <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
