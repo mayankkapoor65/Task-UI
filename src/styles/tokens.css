@@ -1,0 +1,43 @@
+:root,
+[data-theme='dark'] {
+  --ritvam-primary: #adc6ff;
+  --ritvam-on-primary: #002e6a;
+  --ritvam-primary-container: #4d8eff;
+  --ritvam-on-primary-container: #001c46;
+  --ritvam-secondary: #d0bcff;
+  --ritvam-on-secondary: #3c0091;
+  --ritvam-secondary-container: #571bc1;
+  --ritvam-on-secondary-container: #c4abff;
+  --ritvam-surface: #0f131d;
+  --ritvam-surface-lowest: #0a0e18;
+  --ritvam-surface-low: #171b26;
+  --ritvam-surface-container: #1c1f2a;
+  --ritvam-surface-high: #262a35;
+  --ritvam-on-surface: #dfe2f1;
+  --ritvam-on-surface-variant: #c2c6d6;
+  --ritvam-outline: #8c909f;
+  --ritvam-outline-variant: #424754;
+  --ritvam-success: #6ee7b7;
+}
+
+[data-theme='light'] {
+  --ritvam-primary: #0058be;
+  --ritvam-on-primary: #ffffff;
+  --ritvam-primary-container: #2170e4;
+  --ritvam-on-primary-container: #fefcff;
+  --ritvam-secondary: #6b38d4;
+  --ritvam-on-secondary: #ffffff;
+  --ritvam-secondary-container: #8455ef;
+  --ritvam-on-secondary-container: #fffbff;
+  --ritvam-surface: #faf8ff;
+  --ritvam-surface-lowest: #ffffff;
+  --ritvam-surface-low: #f2f3ff;
+  --ritvam-surface-container: #ebedfc;
+  --ritvam-surface-high: #e5e7f6;
+  --ritvam-on-surface: #171b26;
+  --ritvam-on-surface-variant: #424754;
+  --ritvam-outline: #727785;
+  --ritvam-outline-variant: #c2c6d6;
+  --ritvam-success: #065f46;
+}
+

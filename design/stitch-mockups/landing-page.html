@@ -1,0 +1,1380 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ritvam AI — Enterprise AI Infrastructure &amp; Governance Control Plane</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-50': '#2573E6',
+        'primary-60': '#4D8EFF',
+        'secondary-50': '#8758F2',
+        'secondary-60': '#A078FF',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+        'success-container': '#065F46',
+        'on-success-container': '#D1FAE5',
+        'light-primary': '#0058BE',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2170E4',
+        'light-on-primary-container': '#FEFCFF',
+        'light-secondary': '#6B38D4',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#8455EF',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#924700',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#171B26',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D7D9E8',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FF',
+        'light-surface-container': '#EBEDFC',
+        'light-surface-container-high': '#E5E7F6',
+        'light-surface-container-highest': '#DFE2F1',
+        'light-on-surface': '#171B26',
+        'light-surface-variant': '#DEE2F2',
+        'light-on-surface-variant': '#424754',
+        'light-outline': '#727785',
+        'light-outline-variant': '#C2C6D6',
+        'light-inverse-surface': '#2C303B',
+        'light-inverse-on-surface': '#EEF0FF',
+        'light-inverse-primary': '#ADC6FF',
+        'dark-primary': '#ADC6FF',
+        'dark-on-primary': '#002E6A',
+        'dark-primary-container': '#4D8EFF',
+        'dark-on-primary-container': '#001C46',
+        'dark-secondary': '#D0BCFF',
+        'dark-on-secondary': '#3C0091',
+        'dark-secondary-container': '#571BC1',
+        'dark-on-secondary-container': '#C4ABFF',
+        'dark-tertiary': '#FFB786',
+        'dark-on-tertiary': '#502400',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F131D',
+        'dark-on-background': '#DFE2F1',
+        'dark-surface': '#0F131D',
+        'dark-surface-dim': '#0F131D',
+        'dark-surface-bright': '#353944',
+        'dark-surface-container-lowest': '#0A0E18',
+        'dark-surface-container-low': '#171B26',
+        'dark-surface-container': '#1C1F2A',
+        'dark-surface-container-high': '#262A35',
+        'dark-surface-container-highest': '#313540',
+        'dark-on-surface': '#DFE2F1',
+        'dark-surface-variant': '#424754',
+        'dark-on-surface-variant': '#C2C6D6',
+        'dark-outline': '#8C909F',
+        'dark-outline-variant': '#424754',
+        'dark-inverse-surface': '#DFE2F1',
+        'dark-inverse-on-surface': '#2C303B',
+        'dark-inverse-primary': '#005AC2',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        '2xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-md': ['44px', { lineHeight: '50px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500;600&amp;family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .infra-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(114, 119, 133, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(114, 119, 133, 0.14) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    @keyframes flowPacket {
+      0% {
+        transform: translateY(-6px);
+        opacity: 0;
+      }
+      25% {
+        opacity: 1;
+      }
+      75% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+    }
+    .flow-packet {
+      animation: flowPacket 2.2s cubic-bezier(0.2, 0, 0, 1) infinite;
+      will-change: transform, opacity;
+    }
+    .flow-packet-delayed {
+      animation-delay: 0.9s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .flow-packet {
+        animation: none;
+        opacity: 0.7;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-surface-enter">
+
+  <div class="min-h-[1024px] flex flex-col overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-md border-b border-light-outline-variant/60 dark:border-dark-outline-variant/50">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl h-16 flex items-center justify-between gap-4">
+        <!-- Brand Logo -->
+        <a href="#top" class="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-DEFAULT shrink-0">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="28" height="28" rx="6" class="fill-light-surface-container-high dark:fill-dark-surface-container stroke-light-outline-variant dark:stroke-dark-outline-variant"></rect>
+            <path d="M8 9.5H15.5C17.433 9.5 19 11.067 19 13C19 14.933 17.433 16.5 15.5 16.5H11.5V20" stroke="#4D8EFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M15 16.5L19.5 20" stroke="#A078FF" stroke-width="2" stroke-linecap="round"></path>
+            <circle cx="8" cy="20" r="1.5" fill="#6EE7B7"></circle>
+          </svg>
+          <span class="font-display text-title-lg text-light-on-surface dark:text-dark-on-surface tracking-tight" data-design-text-token="title-lg">Ritvam AI</span>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden md:flex items-center gap-8" aria-label="Primary Navigation">
+          <a href="#platform" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Platform</a>
+          <a href="../ritvam-use-cases/RitvamUseCases.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Solutions</a>
+          <a href="#architecture" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Architecture</a>
+          <a href="../ritvam-security/RitvamSecurity.html" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Security</a>
+        </nav>
+
+        <!-- Nav Actions: Theme Toggle + Demo CTA + Mobile Menu -->
+        <div class="flex items-center gap-2.5">
+          <!-- Light / Dark Mode Toggle -->
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle light and dark mode" class="inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span id="theme-icon-light" class="material-symbols-outlined text-title-md hidden dark:inline-block" aria-hidden="true">light_mode</span>
+            <span id="theme-icon-dark" class="material-symbols-outlined text-title-md inline-block dark:hidden" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button type="button" data-open-demo-modal="true" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex shrink-0 items-center justify-center gap-2 px-4 py-2 rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+            <span data-design-text-token="label-lg">Request a Demo</span>
+          </button>
+
+          <!-- Mobile Menu Toggle -->
+          <!-- COMPONENT: button-icon -->
+          <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+            <span class="material-symbols-outlined text-title-md">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="hidden md:hidden border-t border-light-outline-variant/60 dark:border-dark-outline-variant/50 bg-light-surface-container-low dark:bg-dark-surface-container-low px-gutter-lg py-4">
+        <nav class="flex flex-col gap-3" aria-label="Mobile Navigation">
+          <a href="#platform" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Platform</a>
+          <a href="#solutions" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Solutions</a>
+          <a href="#architecture" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Architecture</a>
+          <a href="#resources" class="mobile-nav-link py-2 font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Resources</a>
+          <button type="button" data-open-demo-modal="true" class="mt-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+            <span>Request a Demo</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- HERO SECTION (Split Layout) -->
+      <section class="relative overflow-hidden border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 bg-light-surface dark:bg-dark-surface">
+        <!-- Subtle Infrastructure Grid & Radial Lighting -->
+        <div class="pointer-events-none absolute inset-0 infra-grid-bg opacity-70" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -top-28 right-0 w-1/2 h-96 bg-primary-50/10 blur-3xl rounded-full" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute bottom-0 right-1/4 w-1/3 h-80 bg-secondary-50/10 blur-3xl rounded-full" aria-hidden="true"></div>
+
+        <div class="relative max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl py-14 md:py-20 lg:py-24">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+            <!-- Left Column: Value Proposition & CTAs -->
+            <div class="lg:col-span-6 flex flex-col items-start gap-6">
+              <!-- COMPONENT: badge-status -->
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant/80 dark:border-dark-outline-variant/70 text-light-primary dark:text-dark-primary font-mono">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="mono-sm" class="text-mono-sm">ENTERPRISE AI CONTROL PLANE</span>
+              </span>
+
+              <!-- COMPONENT: typography-display -->
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-md lg:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+                The Governed Control Plane for Enterprise AI
+              </h1>
+
+              <!-- COMPONENT: typography-body -->
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">
+                Enforce deterministic guardrails, ground every model in permission-aware context, and capture an immutable audit trail across every agent and LLM call—without slowing engineering velocity.
+              </p>
+
+              <!-- Primary & Secondary CTAs -->
+              <div class="flex flex-wrap items-center gap-4 pt-1">
+                <!-- COMPONENT: button-with-icon -->
+                <button type="button" data-open-demo-modal="true" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary focus-visible:ring-offset-2 focus-visible:ring-offset-light-surface dark:focus-visible:ring-offset-dark-surface">
+                  <span data-design-text-token="label-lg">Request a Demo</span>
+                  <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
+                </button>
+
+                <!-- COMPONENT: button-secondary -->
+                <a href="#platform" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-DEFAULT bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest hover:border-light-outline dark:hover:border-dark-outline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                  <span data-design-text-token="label-lg">Explore Platform</span>
+                </a>
+              </div>
+
+              <!-- Trust & Telemetry Bar -->
+              <div class="w-full pt-6 mt-2 border-t border-light-outline-variant/60 dark:border-dark-outline-variant/40 grid grid-cols-3 gap-4">
+                <div class="flex flex-col gap-1">
+                  <span class="font-mono text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">&lt; 12ms</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Policy evaluation</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <span class="font-mono text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">100%</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Audited inference</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <span class="font-mono text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">SOC 2 II</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">HIPAA &amp; ISO 27001</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Sophisticated AI Infrastructure Visualization -->
+            <div class="lg:col-span-6">
+              <div class="relative rounded-2xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant dark:border-dark-outline-variant/70 p-5 md:p-6 shadow-xl">
+                <!-- Window / Telemetry Chrome -->
+                <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/40">
+                  <div class="flex items-center gap-2">
+                    <!-- COMPONENT: badge-dot -->
+                    <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Control plane active" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+                    <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">RITVAM_CONTROL_PLANE // LIVE_TOPOLOGY</span>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums shrink-0" data-design-text-token="mono-sm">8.4ms P99</span>
+                </div>
+
+                <!-- 4-Layer Infrastructure Flow -->
+                <div class="flex flex-col gap-3">
+
+                  <!-- Layer 1: Enterprise Applications & Data Sources -->
+                  <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low/90 border border-light-outline-variant/70 dark:border-dark-outline-variant/60 p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">01 // ENTERPRISE DATA &amp; APPS</span>
+                      <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary shrink-0" data-design-text-token="mono-sm">TLS 1.3 + RBAC</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div class="rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-3 py-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">database</span>
+                        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Snowflake / ERP</span>
+                      </div>
+                      <div class="rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-3 py-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">smart_toy</span>
+                        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Internal Agents</span>
+                      </div>
+                      <div class="rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-3 py-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">folder_managed</span>
+                        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Policy Docs</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Fine Connecting Flow Line -->
+                  <div class="flex items-center justify-center gap-6 py-0.5" aria-hidden="true">
+                    <div class="relative h-5 w-px bg-primary-60/50 overflow-hidden">
+                      <span class="flow-packet absolute top-0 left-0 w-px h-2 bg-primary-60"></span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary bg-light-surface-container dark:bg-dark-surface-container px-2.5 py-0.5 rounded-full border border-primary-60/40">Mandatory Chokepoint</span>
+                    <div class="relative h-5 w-px bg-secondary-60/50 overflow-hidden">
+                      <span class="flow-packet flow-packet-delayed absolute top-0 left-0 w-px h-2 bg-secondary-60"></span>
+                    </div>
+                  </div>
+
+                  <!-- Layer 2: Governance & Policy Enforcement Plane -->
+                  <div class="rounded-xl bg-light-surface-container dark:bg-dark-surface-container/90 border border-primary-60/50 p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">shield_lock</span>
+                        <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Governance &amp; Policy Plane</span>
+                      </div>
+                      <!-- COMPONENT: badge-success -->
+                      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-success-container text-on-success-container font-mono">
+                        <span data-design-text-token="mono-sm" class="text-mono-sm">FAIL-CLOSED</span>
+                      </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div class="rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-2.5 py-1.5 flex items-center justify-between">
+                        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">PII Redaction</span>
+                        <span class="material-symbols-outlined text-body-sm text-success" aria-hidden="true">check_circle</span>
+                      </div>
+                      <div class="rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-2.5 py-1.5 flex items-center justify-between">
+                        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Injection Guard</span>
+                        <span class="material-symbols-outlined text-body-sm text-success" aria-hidden="true">check_circle</span>
+                      </div>
+                      <div class="rounded-sm bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-2.5 py-1.5 flex items-center justify-between">
+                        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">Tool ACLs</span>
+                        <span class="material-symbols-outlined text-body-sm text-success" aria-hidden="true">check_circle</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Fine Connecting Flow Line -->
+                  <div class="flex items-center justify-center gap-6 py-0.5" aria-hidden="true">
+                    <div class="relative h-5 w-px bg-secondary-60/50 overflow-hidden">
+                      <span class="flow-packet absolute top-0 left-0 w-px h-2 bg-secondary-60"></span>
+                    </div>
+                    <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary bg-light-surface-container dark:bg-dark-surface-container px-2.5 py-0.5 rounded-full border border-secondary-60/40">Scoped Context Graph</span>
+                    <div class="relative h-5 w-px bg-primary-60/50 overflow-hidden">
+                      <span class="flow-packet flow-packet-delayed absolute top-0 left-0 w-px h-2 bg-primary-60"></span>
+                    </div>
+                  </div>
+
+                  <!-- Layer 3: Context Engineering & Observability -->
+                  <div class="rounded-xl bg-light-surface-container dark:bg-dark-surface-container/90 border border-secondary-60/50 p-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-3">
+                      <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-title-sm text-light-secondary dark:text-dark-secondary" aria-hidden="true">hub</span>
+                        <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Context Engineering</span>
+                      </div>
+                      <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary tabular-nums shrink-0" data-design-text-token="mono-sm">ACL-FILTERED RAG</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div class="rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 p-2.5">
+                        <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary block mb-0.5" data-design-text-token="mono-sm">GROUNDING</span>
+                        <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Row-level document permissions</span>
+                      </div>
+                      <div class="rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 p-2.5">
+                        <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary block mb-0.5" data-design-text-token="mono-sm">AUDIT STREAM</span>
+                        <span class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Immutable hash-chained logs</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Fine Connecting Flow Line -->
+                  <div class="flex items-center justify-center py-0.5" aria-hidden="true">
+                    <div class="relative h-4 w-px bg-light-outline-variant/60 dark:bg-dark-outline-variant/60 overflow-hidden">
+                      <span class="flow-packet absolute top-0 left-0 w-px h-2 bg-primary-60"></span>
+                    </div>
+                  </div>
+
+                  <!-- Layer 4: Multi-Model Inference Gateway -->
+                  <div class="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-low/90 border border-light-outline-variant/70 dark:border-dark-outline-variant/60 p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                      <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">04 // UNIFIED INFERENCE ROUTING</span>
+                      <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums shrink-0" data-design-text-token="mono-sm">99.99% SLA</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      <div class="rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-2.5 py-2 sm:text-center flex sm:block items-center justify-between">
+                        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface sm:block" data-design-text-token="label-md">Frontier APIs</span>
+                        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Zero-Retention</span>
+                      </div>
+                      <div class="rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-2.5 py-2 sm:text-center flex sm:block items-center justify-between">
+                        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface sm:block" data-design-text-token="label-md">Private VPC</span>
+                        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Llama / Mistral</span>
+                      </div>
+                      <div class="rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-2.5 py-2 sm:text-center flex sm:block items-center justify-between">
+                        <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface sm:block" data-design-text-token="label-md">Air-Gapped</span>
+                        <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">On-Prem GPU</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- PLATFORM CAPABILITIES (2x2 Grid on Desktop, 1-Column on Mobile, Interactive Cards) -->
+      <section id="platform" class="reveal-section py-16 lg:py-24 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 bg-light-surface-container-low dark:bg-dark-surface-container-lowest">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="max-w-2xl flex flex-col gap-3">
+              <span class="font-mono text-mono-md text-light-primary dark:text-dark-primary" data-design-text-token="mono-md">PLATFORM CAPABILITIES</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">
+                Four infrastructure pillars. One unified control plane.
+              </h2>
+              <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">
+                Select a capability card below to inspect how Ritvam AI enforces policy, traces execution, grounds context, and routes inference.
+              </p>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" data-design-text-token="mono-sm">CLICK ANY PILLAR TO INSPECT</span>
+          </div>
+
+          <!-- 2x2 Grid on Desktop/Tablet, 1-Column on Mobile -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+
+            <!-- Card 1: Governance -->
+            <button type="button" data-capability="governance" aria-pressed="true" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="capability-card text-left h-full flex flex-col justify-between gap-6 p-6 lg:p-7 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-primary-60/70 transition-[transform,background-color,border-color] duration-surface-enter ease-surface-enter hover:-translate-y-0.5 hover:bg-light-surface-container dark:hover:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <div class="flex items-start justify-between gap-4 w-full">
+                <div class="flex flex-col gap-2">
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">01 // POLICY_ENGINE</span>
+                  <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Governance</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+                    Secure policies, permissions, compliance, and control over enterprise AI.
+                  </p>
+                </div>
+                <!-- Unique Minimal Technical Illustration: Policy Gate Matrix -->
+                <div class="shrink-0 w-16 h-16 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-center" aria-hidden="true">
+                  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 6L34 11V21C34 29 28.8 35.5 22 38C15.2 35.5 10 29 10 21V11L22 6Z" stroke="#4D8EFF" stroke-width="1.5" stroke-linejoin="round"></path>
+                    <path d="M16 21H28" stroke="#A078FF" stroke-width="1.5" stroke-linecap="round"></path>
+                    <path d="M18 16H26" stroke="#4D8EFF" stroke-width="1.5" stroke-linecap="round"></path>
+                    <circle cx="22" cy="27" r="2.5" stroke="#6EE7B7" stroke-width="1.5"></circle>
+                  </svg>
+                </div>
+              </div>
+              <div class="w-full pt-4 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">RBAC · Fail-closed guardrails · Audit trail</span>
+                <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">arrow_outward</span>
+              </div>
+            </button>
+
+            <!-- Card 2: Observability -->
+            <button type="button" data-capability="observability" aria-pressed="false" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="capability-card text-left h-full flex flex-col justify-between gap-6 p-6 lg:p-7 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60 transition-[transform,background-color,border-color] duration-surface-enter ease-surface-enter hover:-translate-y-0.5 hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:border-primary-60/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <div class="flex items-start justify-between gap-4 w-full">
+                <div class="flex flex-col gap-2">
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">02 // TELEMETRY_TRACE</span>
+                  <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Observability</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+                    Monitor AI performance, traces, usage, latency, and reliability.
+                  </p>
+                </div>
+                <!-- Unique Minimal Technical Illustration: Trace Span Waveform -->
+                <div class="shrink-0 w-16 h-16 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-center" aria-hidden="true">
+                  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="11" width="14" height="4" rx="1.5" stroke="#4D8EFF" stroke-width="1.5"></rect>
+                    <rect x="14" y="20" width="20" height="4" rx="1.5" stroke="#A078FF" stroke-width="1.5"></rect>
+                    <rect x="10" y="29" width="18" height="4" rx="1.5" stroke="#4D8EFF" stroke-width="1.5"></rect>
+                    <path d="M32 13H36V22" stroke="#6EE7B7" stroke-width="1.5" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="w-full pt-4 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">OpenTelemetry · P99 latency · Cost attribution</span>
+                <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">arrow_outward</span>
+              </div>
+            </button>
+
+            <!-- Card 3: Context Engineering -->
+            <button type="button" data-capability="context" aria-pressed="false" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="capability-card text-left h-full flex flex-col justify-between gap-6 p-6 lg:p-7 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60 transition-[transform,background-color,border-color] duration-surface-enter ease-surface-enter hover:-translate-y-0.5 hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:border-secondary-60/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary dark:focus-visible:ring-dark-secondary">
+              <div class="flex items-start justify-between gap-4 w-full">
+                <div class="flex flex-col gap-2">
+                  <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary" data-design-text-token="mono-sm">03 // GROUNDED_RAG</span>
+                  <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Context Engineering</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+                    Manage enterprise context, retrieval, and relevant data for AI applications.
+                  </p>
+                </div>
+                <!-- Unique Minimal Technical Illustration: Scoped Knowledge Graph -->
+                <div class="shrink-0 w-16 h-16 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-center" aria-hidden="true">
+                  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="22" cy="22" r="4" stroke="#A078FF" stroke-width="1.5"></circle>
+                    <circle cx="11" cy="12" r="2.5" stroke="#4D8EFF" stroke-width="1.5"></circle>
+                    <circle cx="33" cy="12" r="2.5" stroke="#4D8EFF" stroke-width="1.5"></circle>
+                    <circle cx="11" cy="32" r="2.5" stroke="#6EE7B7" stroke-width="1.5"></circle>
+                    <circle cx="33" cy="32" r="2.5" stroke="#4D8EFF" stroke-width="1.5"></circle>
+                    <path d="M13 14L19 19.5M31 14L25 19.5M13 30L19 24.5M31 30L25 24.5" stroke="#8C909F" stroke-width="1.25" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="w-full pt-4 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">ACL-filtered RAG · Vector sync · Zero leakage</span>
+                <span class="material-symbols-outlined text-title-sm text-light-secondary dark:text-dark-secondary" aria-hidden="true">arrow_outward</span>
+              </div>
+            </button>
+
+            <!-- Card 4: Inference -->
+            <button type="button" data-capability="inference" aria-pressed="false" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="capability-card text-left h-full flex flex-col justify-between gap-6 p-6 lg:p-7 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60 transition-[transform,background-color,border-color] duration-surface-enter ease-surface-enter hover:-translate-y-0.5 hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:border-primary-60/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+              <div class="flex items-start justify-between gap-4 w-full">
+                <div class="flex flex-col gap-2">
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">04 // MODEL_GATEWAY</span>
+                  <h3 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Inference</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-md text-pretty" data-design-text-token="body-md">
+                    Deploy and run AI models efficiently at enterprise scale.
+                  </p>
+                </div>
+                <!-- Unique Minimal Technical Illustration: Multi-Model Routing Mesh -->
+                <div class="shrink-0 w-16 h-16 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/60 flex items-center justify-center" aria-hidden="true">
+                  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="18" width="8" height="8" rx="2" stroke="#4D8EFF" stroke-width="1.5"></rect>
+                    <rect x="28" y="9" width="8" height="7" rx="1.5" stroke="#A078FF" stroke-width="1.5"></rect>
+                    <rect x="28" y="18.5" width="8" height="7" rx="1.5" stroke="#4D8EFF" stroke-width="1.5"></rect>
+                    <rect x="28" y="28" width="8" height="7" rx="1.5" stroke="#6EE7B7" stroke-width="1.5"></rect>
+                    <path d="M16 22H28M16 22L28 12.5M16 22L28 31.5" stroke="#8C909F" stroke-width="1.25" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="w-full pt-4 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Multi-region failover · VPC routing · Caching</span>
+                <span class="material-symbols-outlined text-title-sm text-light-primary dark:text-dark-primary" aria-hidden="true">arrow_outward</span>
+              </div>
+            </button>
+
+          </div>
+
+          <!-- Interactive Capability Detail Inspector -->
+          <div id="capability-inspector" aria-live="polite" class="mt-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/60 p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <span id="inspector-tag" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">ACTIVE PILLAR // GOVERNANCE</span>
+              <p id="inspector-desc" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">
+                Enforces deterministic PII redaction, prompt-injection blocking, and per-agent tool ACLs at a mandatory chokepoint before any payload leaves your VPC.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span id="inspector-metric" class="px-3 py-1.5 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">SUB-12MS EVAL</span>
+              <button type="button" data-open-demo-modal="true" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline inline-flex items-center gap-1">
+                <span>See in live demo</span>
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ENTERPRISE SECURITY & COMPLIANCE SECTION -->
+      <section class="reveal-section py-16 lg:py-24 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 bg-light-surface dark:bg-dark-surface">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+            <!-- Left Column: Security Posture Summary -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+              <span class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary" data-design-text-token="mono-md">SECURITY &amp; COMPLIANCE</span>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">
+                Governance built to pass a CISO&#39;s architecture review.
+              </h2>
+              <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">
+                Ritvam AI is engineered as an inline enforcement plane—never an optional SDK. Every prompt, tool call, and response is inspected, logged, and cryptographically verifiable.
+              </p>
+
+              <!-- Compliance Badges -->
+              <div class="flex flex-wrap gap-2.5 pt-2">
+                <span class="px-3 py-1.5 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/70 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">SOC 2 Type II</span>
+                <span class="px-3 py-1.5 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/70 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">ISO 27001</span>
+                <span class="px-3 py-1.5 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/70 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">HIPAA Ready</span>
+                <span class="px-3 py-1.5 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/70 font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">GDPR / Zero Retention</span>
+              </div>
+
+              <!-- Evidence Snippet Card -->
+              <div class="mt-2 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/70 dark:border-dark-outline-variant/60 p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">AUDIT_RECORD // #9F8A-22C</span>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">VERIFIED</span>
+                </div>
+                <pre class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant overflow-x-auto leading-relaxed">{
+  &#34;actor&#34;: &#34;agent.underwriting_v3&#34;,
+  &#34;policy&#34;: &#34;bfsi.pii_redact.strict&#34;,
+  &#34;action&#34;: &#34;MASK_SSN_ACCOUNT&#34;,
+  &#34;retention&#34;: &#34;7_YEARS_IMMUTABLE&#34;
+}</pre>
+              </div>
+            </div>
+
+            <!-- Right Column: 4 Security & Compliance Pillars -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">cloud_lock</span>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Secure AI Deployment</h3>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Deploy inside your private VPC, hybrid cloud, or air-gapped data center. Sensitive payloads never leave your network boundary or train external models.
+                </p>
+              </div>
+
+              <div class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">admin_panel_settings</span>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Access Control</h3>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Enforce SAML SSO, SCIM provisioning, and fine-grained RBAC across teams and autonomous agents—controlling which models, tools, and datasets each identity can invoke.
+                </p>
+              </div>
+
+              <div class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary" aria-hidden="true">gavel</span>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Policy Enforcement</h3>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Combine deterministic regex rules with semantic classifiers to block prompt injection, data exfiltration, and unauthorized bulk actions in fail-closed mode.
+                </p>
+              </div>
+
+              <div class="p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60 flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary" aria-hidden="true">history_edu</span>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Auditability</h3>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Every policy decision, human approval, and model output writes an immutable record with 7-year retention, queryable via API or SIEM export for regulators.
+                </p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE SECTION -->
+      <section id="architecture" class="reveal-section py-16 lg:py-24 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 bg-light-surface-container-low dark:bg-dark-surface-container-lowest">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
+          <div class="text-center max-w-3xl mx-auto mb-12 flex flex-col items-center gap-3">
+            <span class="font-mono text-mono-md text-light-primary dark:text-dark-primary" data-design-text-token="mono-md">SYSTEM ARCHITECTURE</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">
+              Connecting enterprise data, AI models, and applications
+            </h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              One architectural chokepoint sits between your internal applications and every foundation model, unifying security, context, and routing.
+            </p>
+          </div>
+
+          <!-- 3-Tier Horizontal Architecture Diagram -->
+          <div class="rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/70 p-6 lg:p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 items-stretch">
+
+              <!-- Tier 1: Enterprise Applications & Data -->
+              <div class="lg:col-span-3 rounded-xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/60 p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block mb-1" data-design-text-token="mono-sm">TIER 01 // CONSUMERS</span>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-3" data-design-text-token="title-md">Apps &amp; Enterprise Data</h3>
+                  <ul class="flex flex-col gap-2.5">
+                    <li class="flex items-center gap-2.5 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">terminal</span>
+                      <span>Internal Copilots &amp; SDKs</span>
+                    </li>
+                    <li class="flex items-center gap-2.5 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">smart_toy</span>
+                      <span>Autonomous Workflows</span>
+                    </li>
+                    <li class="flex items-center gap-2.5 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      <span class="material-symbols-outlined text-body-md text-light-secondary dark:text-dark-secondary" aria-hidden="true">storage</span>
+                      <span>Snowflake, S3, SharePoint</span>
+                    </li>
+                  </ul>
+                </div>
+                <div class="pt-3 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">mTLS + OIDC Identity</span>
+                </div>
+              </div>
+
+              <!-- Connector Arrow -->
+              <div class="lg:col-span-1 flex items-center justify-center" aria-hidden="true">
+                <div class="hidden lg:flex flex-col items-center gap-1">
+                  <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary">east</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">REQ</span>
+                </div>
+                <div class="flex lg:hidden items-center gap-2">
+                  <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary">south</span>
+                </div>
+              </div>
+
+              <!-- Tier 2: Ritvam AI Control Plane -->
+              <div class="lg:col-span-3 rounded-xl bg-light-surface-container-high dark:bg-dark-surface-container-high border border-primary-60/60 p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">TIER 02 // CONTROL PLANE</span>
+                    <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  </div>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-3" data-design-text-token="title-md">Ritvam AI Gateway</h3>
+                  <div class="flex flex-col gap-2">
+                    <div class="rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-3 py-2 flex items-center justify-between">
+                      <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">1. Identity &amp; RBAC</span>
+                      <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">1.2ms</span>
+                    </div>
+                    <div class="rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-3 py-2 flex items-center justify-between">
+                      <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">2. Context Grounding</span>
+                      <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary" data-design-text-token="mono-sm">4.1ms</span>
+                    </div>
+                    <div class="rounded-DEFAULT bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant/60 dark:border-dark-outline-variant/50 px-3 py-2 flex items-center justify-between">
+                      <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">3. Guardrails &amp; Audit</span>
+                      <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">3.1ms</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-3 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">Zero-Bypass Enforcement</span>
+                </div>
+              </div>
+
+              <!-- Connector Arrow -->
+              <div class="lg:col-span-1 flex items-center justify-center" aria-hidden="true">
+                <div class="hidden lg:flex flex-col items-center gap-1">
+                  <span class="material-symbols-outlined text-title-lg text-light-secondary dark:text-dark-secondary">east</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ROUTE</span>
+                </div>
+                <div class="flex lg:hidden items-center gap-2">
+                  <span class="material-symbols-outlined text-title-lg text-light-secondary dark:text-dark-secondary">south</span>
+                </div>
+              </div>
+
+              <!-- Tier 3: AI Models & Compute -->
+              <div class="lg:col-span-3 rounded-xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/60 p-5 flex flex-col justify-between gap-4">
+                <div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant block mb-1" data-design-text-token="mono-sm">TIER 03 // PROVIDERS</span>
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface mb-3" data-design-text-token="title-md">Models &amp; Compute</h3>
+                  <ul class="flex flex-col gap-2.5">
+                    <li class="flex items-center gap-2.5 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      <span class="material-symbols-outlined text-body-md text-light-secondary dark:text-dark-secondary" aria-hidden="true">cloud</span>
+                      <span>Azure OpenAI, Bedrock, Vertex</span>
+                    </li>
+                    <li class="flex items-center gap-2.5 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">memory</span>
+                      <span>Self-Hosted vLLM / NIM</span>
+                    </li>
+                    <li class="flex items-center gap-2.5 text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      <span class="material-symbols-outlined text-body-md text-light-primary dark:text-dark-primary" aria-hidden="true">swap_horiz</span>
+                      <span>Automatic Failover &amp; Quotas</span>
+                    </li>
+                  </ul>
+                </div>
+                <div class="pt-3 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+                  <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary" data-design-text-token="mono-sm">Provider-Agnostic API</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Developer SDK & Policy-as-Code Quickstart -->
+          <div class="mt-8 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/80 dark:border-dark-outline-variant/70 overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/50 bg-light-surface-container dark:bg-dark-surface-container">
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">QUICKSTART // 1-LINE INTEGRATION</span>
+              </div>
+              <div class="flex items-center gap-1.5" role="tablist" aria-label="SDK Quickstart Examples">
+                <button type="button" role="tab" aria-selected="true" data-sdk-tab="openai" class="sdk-tab px-3 py-1 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-mono text-mono-sm">OpenAI Drop-In</button>
+                <button type="button" role="tab" aria-selected="false" data-sdk-tab="python" class="sdk-tab px-3 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm">Python SDK</button>
+                <button type="button" role="tab" aria-selected="false" data-sdk-tab="policy" class="sdk-tab px-3 py-1 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant font-mono text-mono-sm">Policy YAML</button>
+              </div>
+            </div>
+            <div class="p-5 overflow-x-auto">
+              <pre id="sdk-panel-openai" class="sdk-panel font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface leading-relaxed">from openai import OpenAI
+
+client = OpenAI(
+    base_url=&#34;https://gateway.ritvam.internal/v1&#34;,
+    default_headers={&#34;X-Ritvam-Policy&#34;: &#34;bfsi.strict&#34;, &#34;X-Ritvam-Tenant&#34;: &#34;wealth-advisory&#34;}
+)
+response = client.chat.completions.create(model=&#34;gpt-4o&#34;, messages=[{&#34;role&#34;: &#34;user&#34;, &#34;content&#34;: prompt}])</pre>
+              <pre id="sdk-panel-python" class="sdk-panel hidden font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface leading-relaxed">from ritvam import ControlPlane
+
+ritvam = ControlPlane(vpc_endpoint=&#34;https://cp.ritvam.internal&#34;)
+result = ritvam.invoke(
+    agent_id=&#34;underwriting-v3&#34;,
+    context_scope=[&#34;credit-policies&#34;, &#34;client-tier-1&#34;],
+    input=request_payload
+)</pre>
+              <pre id="sdk-panel-policy" class="sdk-panel hidden font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface leading-relaxed">policy: bfsi.pii_redact.strict
+mode: fail_closed
+controls:
+  - pii_redaction: [SSN, ACCOUNT_NUMBER, IBAN]
+  - prompt_injection: block_and_alert
+  - audit_retention: 7_years_immutable</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- USE CASES SECTION -->
+      <section id="solutions" class="reveal-section py-16 lg:py-24 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 bg-light-surface dark:bg-dark-surface">
+        <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
+          <div class="max-w-2xl mb-12 flex flex-col gap-3">
+            <span class="font-mono text-mono-md text-light-secondary dark:text-dark-secondary" data-design-text-token="mono-md">ENTERPRISE USE CASES</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">
+              Built for regulated teams shipping production AI
+            </h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-lg">
+              From financial underwriting to platform engineering, Ritvam AI gives every stakeholder the controls they need.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <!-- Use Case 1: BFSI -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-5 p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-center justify-between gap-2">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Banking, Financial Services &amp; Insurance</h3>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary shrink-0" data-design-text-token="mono-sm">BFSI</span>
+                </header>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Automate claims triage, credit memos, and advisor copilots with deterministic PII redaction, human-in-the-loop sign-off for high-value actions, and regulator-ready audit logs.
+                </p>
+              </div>
+              <footer class="pt-4 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Zero customer PII exposure</span>
+                <button type="button" data-open-demo-modal="true" class="font-label text-label-md text-light-primary dark:text-dark-primary inline-flex items-center gap-1 hover:underline" data-design-text-token="label-md">
+                  <span>Request BFSI brief</span>
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Use Case 2: Legal & Compliance -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-5 p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-center justify-between gap-2">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Legal, Risk &amp; Compliance</h3>
+                  <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary shrink-0" data-design-text-token="mono-sm">LEGAL</span>
+                </header>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Power contract review and regulatory research with permission-scoped context engineering that enforces matter-level ethical walls and prevents cross-client data leakage.
+                </p>
+              </div>
+              <footer class="pt-4 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Matter-level isolation</span>
+                <button type="button" data-open-demo-modal="true" class="font-label text-label-md text-light-primary dark:text-dark-primary inline-flex items-center gap-1 hover:underline" data-design-text-token="label-md">
+                  <span>Explore compliance controls</span>
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Use Case 3: Platform & AI Engineering -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-5 p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-center justify-between gap-2">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Platform &amp; AI Engineering</h3>
+                  <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary shrink-0" data-design-text-token="mono-sm">ENGINEERING</span>
+                </header>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Give product teams a single OpenAI-compatible endpoint with built-in multi-model fallback, token budget caps, semantic caching, and unified OpenTelemetry tracing.
+                </p>
+              </div>
+              <footer class="pt-4 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">1-line SDK integration</span>
+                <a href="#architecture" class="font-label text-label-md text-light-primary dark:text-dark-primary inline-flex items-center gap-1 hover:underline" data-design-text-token="label-md">
+                  <span>View architecture</span>
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+                </a>
+              </footer>
+            </article>
+
+            <!-- Use Case 4: CISO & Security Operations -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full flex flex-col justify-between gap-5 p-6 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60">
+              <div class="flex flex-col gap-3">
+                <header class="flex items-center justify-between gap-2">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">CISO &amp; Security Operations</h3>
+                  <span class="font-mono text-mono-sm text-light-secondary dark:text-dark-secondary shrink-0" data-design-text-token="mono-sm">SECURITY</span>
+                </header>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Eliminate shadow AI across the enterprise by routing every employee and agent workflow through a single governed gateway with real-time anomaly alerts.
+                </p>
+              </div>
+              <footer class="pt-4 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40 flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">SIEM &amp; SOAR streaming</span>
+                <button type="button" data-open-demo-modal="true" class="font-label text-label-md text-light-primary dark:text-dark-primary inline-flex items-center gap-1 hover:underline" data-design-text-token="label-md">
+                  <span>Schedule security review</span>
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ENTERPRISE FAQ ACCORDION -->
+      <section id="faq" class="reveal-section py-16 lg:py-24 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 bg-light-surface-container-low dark:bg-dark-surface">
+        <div class="max-w-4xl mx-auto px-gutter-lg lg:px-gutter-xl">
+          <div class="text-center mb-12 flex flex-col items-center gap-3">
+            <span class="font-mono text-mono-md text-light-primary dark:text-dark-primary" data-design-text-token="mono-md">FREQUENTLY ASKED QUESTIONS</span>
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="headline-lg">
+              Architecture, security &amp; deployment answers
+            </h2>
+          </div>
+
+          <div class="flex flex-col divide-y divide-light-outline-variant/60 dark:divide-dark-outline-variant/50 rounded-2xl border border-light-outline-variant/70 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest dark:bg-dark-surface-container-low overflow-hidden">
+            <div class="faq-item">
+              <button type="button" aria-expanded="true" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Can an AI agent or application bypass Ritvam AI?</span>
+                <span class="material-symbols-outlined faq-icon text-title-md text-light-primary dark:text-dark-primary shrink-0" aria-hidden="true">expand_less</span>
+              </button>
+              <div class="faq-panel px-6 pb-5">
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  No. Ritvam AI is deployed at the network egress and API gateway chokepoint—not as an optional client library. Egress firewalls and VPC routing ensure model providers only accept traffic authenticated by the control plane.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">What happens when the governance server is unreachable?</span>
+                <span class="material-symbols-outlined faq-icon text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-panel hidden px-6 pb-5">
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Critical security policies (PII exfiltration, prompt injection, restricted tool execution) operate in fail-closed mode by default, blocking unverified requests while multi-region gateway replicas maintain 99.99% availability.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">How does the immutable audit trail work?</span>
+                <span class="material-symbols-outlined faq-icon text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-panel hidden px-6 pb-5">
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Every policy evaluation, redaction event, human approval, and model response is hash-chained into an append-only WORM ledger with 7-year retention, queryable via API or streamed to Splunk, Datadog, and S3.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Is Ritvam AI suitable for BFSI, legal, and healthcare?</span>
+                <span class="material-symbols-outlined faq-icon text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-panel hidden px-6 pb-5">
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Yes. Ritvam AI is SOC 2 Type II and ISO 27001 certified, supports HIPAA BAAs, and deploys inside private VPCs or air-gapped data centers with zero data retention at external model providers.
+                </p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" aria-expanded="false" class="faq-trigger w-full px-6 py-5 flex items-center justify-between gap-4 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+                <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface">Can we define custom governance and approval workflows?</span>
+                <span class="material-symbols-outlined faq-icon text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0" aria-hidden="true">expand_more</span>
+              </button>
+              <div class="faq-panel hidden px-6 pb-5">
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Yes. Policies are authored as version-controlled YAML or Rego rules, and high-risk agent actions can pause for human-in-the-loop sign-off via Slack, Microsoft Teams, or your internal approval API.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL CTA SECTION -->
+      <section id="demo" class="reveal-section py-16 lg:py-24 bg-light-surface-container-low dark:bg-dark-surface-container-lowest border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+        <div class="max-w-5xl mx-auto px-gutter-lg lg:px-gutter-xl">
+          <div class="rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-primary-60/40 p-8 md:p-12 text-center flex flex-col items-center gap-6">
+            <span class="font-mono text-mono-md text-light-primary dark:text-dark-primary" data-design-text-token="mono-md">DEPLOY WITH CONFIDENCE</span>
+            <h2 class="font-display text-display-md-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface text-balance max-w-2xl" data-design-text-token="display-md">
+              Ship enterprise AI your security team can sign off on.
+            </h2>
+            <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Schedule a technical walkthrough with our architecture team to see Ritvam AI running in your VPC with your own policies and models.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+              <!-- COMPONENT: button-with-icon -->
+              <button type="button" data-open-demo-modal="true" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                <span data-design-text-token="label-lg">Request a Demo</span>
+                <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
+              </button>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="#architecture" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-DEFAULT bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                <span data-design-text-token="label-lg">Explore Architecture</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="resources" class="bg-light-surface dark:bg-dark-surface-container-lowest py-12 lg:py-16">
+      <div class="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+
+          <!-- Brand Column -->
+          <div class="lg:col-span-4 flex flex-col gap-4">
+            <a href="#top" class="inline-flex items-center gap-2.5">
+              <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect width="28" height="28" rx="6" class="fill-light-surface-container-high dark:fill-dark-surface-container stroke-light-outline-variant dark:stroke-dark-outline-variant"></rect>
+                <path d="M8 9.5H15.5C17.433 9.5 19 11.067 19 13C19 14.933 17.433 16.5 15.5 16.5H11.5V20" stroke="#4D8EFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M15 16.5L19.5 20" stroke="#A078FF" stroke-width="2" stroke-linecap="round"></path>
+                <circle cx="8" cy="20" r="1.5" fill="#6EE7B7"></circle>
+              </svg>
+              <span class="font-display text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Ritvam AI</span>
+            </a>
+            <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-xs text-pretty" data-design-text-token="body-sm">
+              The enterprise AI control plane for governance, observability, context engineering, and deterministic inference.
+            </p>
+            <span class="font-mono text-mono-sm text-light-outline dark:text-dark-outline" data-design-text-token="mono-sm">A venture of THQ.Digital</span>
+          </div>
+
+          <!-- Platform & Company Links -->
+          <div class="lg:col-span-2 flex flex-col gap-3">
+            <h4 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Platform</h4>
+            <ul class="flex flex-col gap-2.5">
+              <li><a href="#platform" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Governance</a></li>
+              <li><a href="#platform" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Observability</a></li>
+              <li><a href="#platform" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Context Engineering</a></li>
+              <li><a href="#platform" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Inference Gateway</a></li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-2 flex flex-col gap-3">
+            <h4 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Company</h4>
+            <ul class="flex flex-col gap-2.5">
+              <li><a href="#solutions" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Solutions</a></li>
+              <li><a href="#architecture" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Architecture</a></li>
+              <li><button type="button" data-open-demo-modal="true" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Security Review</button></li>
+              <li><button type="button" data-open-demo-modal="true" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Contact Us</button></li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-2 flex flex-col gap-3">
+            <h4 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Resources</h4>
+            <ul class="flex flex-col gap-2.5">
+              <li><a href="#resources" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Documentation</a></li>
+              <li><a href="#resources" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Trust Center</a></li>
+              <li><a href="#resources" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">API Reference</a></li>
+              <li><a href="#resources" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">Changelog</a></li>
+            </ul>
+          </div>
+
+          <!-- Social Links -->
+          <div class="lg:col-span-2 flex flex-col gap-3">
+            <h4 class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">Connect</h4>
+            <div class="flex items-center gap-2.5">
+              <a href="#resources" aria-label="Ritvam AI on LinkedIn" class="w-9 h-9 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/60 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path></svg>
+              </a>
+              <a href="#resources" aria-label="Ritvam AI on X" class="w-9 h-9 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/60 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+              </a>
+              <a href="#resources" aria-label="Ritvam AI on GitHub" class="w-9 h-9 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/60 flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"></path></svg>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p class="font-body text-body-sm text-light-outline dark:text-dark-outline" data-design-text-token="body-sm">
+            © 2026 Ritvam AI. All rights reserved.
+          </p>
+          <div class="flex items-center gap-6">
+            <a href="#resources" class="font-body text-body-sm text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface">Privacy Policy</a>
+            <a href="#resources" class="font-body text-body-sm text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface">Terms of Service</a>
+            <a href="#resources" class="font-body text-body-sm text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface">Security</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- REQUEST A DEMO MODAL -->
+  <div id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-surface-container-lowest/80 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-6 md:p-8 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 mb-6">
+        <div class="flex flex-col gap-1">
+          <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary" data-design-text-token="mono-sm">ENTERPRISE WALKTHROUGH</span>
+          <h3 id="demo-modal-title" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">Request a Demo</h3>
+        </div>
+        <button id="demo-modal-close" type="button" aria-label="Close demo request modal" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <form id="demo-request-form" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="demo-name" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Full Name</label>
+          <input id="demo-name" name="name" type="text" required placeholder="Priya Nair" class="w-full rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="demo-email" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Work Email</label>
+          <input id="demo-email" name="email" type="email" required placeholder="priya@enterprise.com" class="w-full rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="demo-company" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Company Name</label>
+          <input id="demo-company" name="company" type="text" required placeholder="Acme Financial Corp" class="w-full rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="demo-message" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Short Message</label>
+          <textarea id="demo-message" name="message" rows="3" placeholder="Tell us about your AI governance, VPC deployment, or compliance requirements..." class="w-full rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary"></textarea>
+        </div>
+
+        <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container">
+          <span>Submit Demo Request</span>
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
+        </button>
+      </form>
+
+      <div id="demo-form-success" class="hidden flex-col items-start gap-3 py-4">
+        <span class="px-2.5 py-1 rounded-sm bg-success-container text-on-success-container font-mono text-mono-sm">REQUEST CONFIRMED</span>
+        <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+          Thank you. Our enterprise architecture team has received your request and will reach out within 4 business hours.
+        </p>
+        <button id="demo-success-done" type="button" class="mt-2 px-4 py-2 rounded-DEFAULT bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Theme Toggle (Light / Dark Mode)
+      var htmlEl = document.documentElement;
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      try {
+        var savedTheme = localStorage.getItem('ritvam-theme');
+        if (savedTheme === 'light') {
+          htmlEl.classList.remove('dark');
+        } else if (savedTheme === 'dark') {
+          htmlEl.classList.add('dark');
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = htmlEl.classList.toggle('dark');
+          try {
+            localStorage.setItem('ritvam-theme', isDark ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      }
+
+      // Mobile Navigation Drawer
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var drawer = document.getElementById('mobile-nav-drawer');
+      if (menuBtn && drawer) {
+        menuBtn.addEventListener('click', function () {
+          var isHidden = drawer.classList.contains('hidden');
+          drawer.classList.toggle('hidden');
+          menuBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+        var mobileLinks = drawer.querySelectorAll('.mobile-nav-link');
+        for (var i = 0; i < mobileLinks.length; i++) {
+          mobileLinks[i].addEventListener('click', function () {
+            drawer.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          });
+        }
+      }
+
+      // Interactive Platform Capability Cards
+      var capabilityData = {
+        governance: {
+          tag: 'ACTIVE PILLAR // GOVERNANCE',
+          desc: 'Enforces deterministic PII redaction, prompt-injection blocking, and per-agent tool ACLs at a mandatory chokepoint before any payload leaves your VPC.',
+          metric: 'SUB-12MS EVAL'
+        },
+        observability: {
+          tag: 'ACTIVE PILLAR // OBSERVABILITY',
+          desc: 'Streams OpenTelemetry traces for every multi-step agent run, capturing token spend, P99 latency, and policy violation events in real time.',
+          metric: '100% TRACE COVERAGE'
+        },
+        context: {
+          tag: 'ACTIVE PILLAR // CONTEXT ENGINEERING',
+          desc: 'Grounds prompts in enterprise knowledge graphs and vector stores with row-level ACL enforcement so models only retrieve authorized records.',
+          metric: 'ROW-LEVEL ACL SYNC'
+        },
+        inference: {
+          tag: 'ACTIVE PILLAR // INFERENCE GATEWAY',
+          desc: 'Routes workloads dynamically across frontier APIs and self-hosted VPC GPUs with automatic regional failover, semantic caching, and rate quotas.',
+          metric: '99.99% GATEWAY SLA'
+        }
+      };
+
+      var capCards = document.querySelectorAll('.capability-card');
+      var inspectorTag = document.getElementById('inspector-tag');
+      var inspectorDesc = document.getElementById('inspector-desc');
+      var inspectorMetric = document.getElementById('inspector-metric');
+
+      for (var c = 0; c < capCards.length; c++) {
+        capCards[c].addEventListener('click', function () {
+          var key = this.getAttribute('data-capability');
+          var data = capabilityData[key];
+          if (!data) return;
+
+          for (var j = 0; j < capCards.length; j++) {
+            capCards[j].setAttribute('aria-pressed', 'false');
+            capCards[j].classList.remove('border-primary-60/70');
+            capCards[j].classList.add('border-light-outline-variant/70', 'dark:border-dark-outline-variant/60');
+          }
+          this.setAttribute('aria-pressed', 'true');
+          this.classList.remove('border-light-outline-variant/70', 'dark:border-dark-outline-variant/60');
+          this.classList.add('border-primary-60/70');
+
+          if (inspectorTag) inspectorTag.textContent = data.tag;
+          if (inspectorDesc) inspectorDesc.textContent = data.desc;
+          if (inspectorMetric) inspectorMetric.textContent = data.metric;
+        });
+      }
+
+      // Request a Demo Modal
+      var modal = document.getElementById('demo-modal');
+      var closeBtn = document.getElementById('demo-modal-close');
+      var doneBtn = document.getElementById('demo-success-done');
+      var form = document.getElementById('demo-request-form');
+      var successBox = document.getElementById('demo-form-success');
+      var openBtns = document.querySelectorAll('[data-open-demo-modal="true"]');
+
+      function openModal() {
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        if (form) form.classList.remove('hidden');
+        if (successBox) successBox.classList.add('hidden');
+        var nameInput = document.getElementById('demo-name');
+        if (nameInput) nameInput.focus();
+      }
+
+      function closeModal() {
+        if (!modal) return;
+        modal.classList.add('hidden');
+      }
+
+      for (var b = 0; b < openBtns.length; b++) {
+        openBtns[b].addEventListener('click', openModal);
+      }
+      if (closeBtn) closeBtn.addEventListener('click', closeModal);
+      if (doneBtn) doneBtn.addEventListener('click', closeModal);
+      if (modal) {
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeModal();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          form.classList.add('hidden');
+          if (successBox) {
+            successBox.classList.remove('hidden');
+            successBox.classList.add('flex');
+          }
+        });
+      }
+      // SDK Quickstart Tabs
+      var sdkTabs = document.querySelectorAll('.sdk-tab');
+      var sdkPanels = document.querySelectorAll('.sdk-panel');
+      for (var t = 0; t < sdkTabs.length; t++) {
+        sdkTabs[t].addEventListener('click', function () {
+          var target = this.getAttribute('data-sdk-tab');
+          for (var j = 0; j < sdkTabs.length; j++) {
+            sdkTabs[j].setAttribute('aria-selected', 'false');
+            sdkTabs[j].classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+            sdkTabs[j].classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          }
+          this.setAttribute('aria-selected', 'true');
+          this.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          this.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+          for (var k = 0; k < sdkPanels.length; k++) {
+            sdkPanels[k].classList.add('hidden');
+          }
+          var activePanel = document.getElementById('sdk-panel-' + target);
+          if (activePanel) activePanel.classList.remove('hidden');
+        });
+      }
+
+      // FAQ Accordion
+      var faqTriggers = document.querySelectorAll('.faq-trigger');
+      for (var f = 0; f < faqTriggers.length; f++) {
+        faqTriggers[f].addEventListener('click', function () {
+          var item = this.parentElement;
+          var panel = item ? item.querySelector('.faq-panel') : null;
+          var icon = this.querySelector('.faq-icon');
+          var isExpanded = this.getAttribute('aria-expanded') === 'true';
+          this.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+          if (panel) panel.classList.toggle('hidden');
+          if (icon) icon.textContent = isExpanded ? 'expand_more' : 'expand_less';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
