@@ -82,6 +82,13 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
       nameInputRef.current?.focus();
     }, 10);
 
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         if (isDeploymentOpen) {
@@ -92,10 +99,7 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isDeploymentOpen, onClose]);
 
   useEffect(() => {
