@@ -3,7 +3,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Theme } from '../hooks/useTheme';
 import { BrandMark } from './BrandMark';
 
-export type ActiveView = 'home' | 'solutions' | 'security';
+export type ActiveView = 'home' | 'solutions' | 'architecture' | 'security';
 
 interface HeaderProps {
   theme: Theme;
@@ -63,7 +63,7 @@ export function Header({
             Platform
           </a>
           <a
-            href="#solutions-view"
+            href="/solutions"
             aria-current={activeView === 'solutions' ? 'page' : undefined}
             onClick={(e) => {
               e.preventDefault();
@@ -74,17 +74,18 @@ export function Header({
             Solutions
           </a>
           <a
-            href="#architecture"
+            href="/architecture"
+            aria-current={activeView === 'architecture' ? 'page' : undefined}
             onClick={(e) => {
               e.preventDefault();
-              handleLinkClick('home', 'architecture');
+              handleLinkClick('architecture');
             }}
-            className={navLinkClass(false)}
+            className={navLinkClass(activeView === 'architecture')}
           >
             Architecture
           </a>
           <a
-            href="#security-view"
+            href="/security"
             aria-current={activeView === 'security' ? 'page' : undefined}
             onClick={(e) => {
               e.preventDefault();
@@ -152,7 +153,7 @@ export function Header({
               Platform
             </a>
             <a
-              href="#solutions-view"
+              href="/solutions"
               onClick={(e) => {
                 e.preventDefault();
                 handleLinkClick('solutions');
@@ -162,17 +163,17 @@ export function Header({
               Solutions
             </a>
             <a
-              href="#architecture"
+              href="/architecture"
               onClick={(e) => {
                 e.preventDefault();
-                handleLinkClick('home', 'architecture');
+                handleLinkClick('architecture');
               }}
-              className={`py-2 ${navLinkClass(false)}`}
+              className={`py-2 ${navLinkClass(activeView === 'architecture')}`}
             >
               Architecture
             </a>
             <a
-              href="#security-view"
+              href="/security"
               onClick={(e) => {
                 e.preventDefault();
                 handleLinkClick('security');

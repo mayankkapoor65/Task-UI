@@ -10,6 +10,7 @@ import { HeroSection } from './components/HeroSection';
 import { SecuritySection } from './components/SecuritySection';
 import { UseCasesSection } from './components/UseCasesSection';
 import { useTheme } from './hooks/useTheme';
+import { ArchitectureView } from './pages/ArchitectureView';
 import { SecurityComplianceView } from './pages/SecurityComplianceView';
 import { UseCasesView } from './pages/UseCasesView';
 
@@ -18,14 +19,26 @@ function getViewFromLocation(): ActiveView {
   const path = window.location.pathname.toLowerCase();
   const hash = window.location.hash.toLowerCase();
   if (path.endsWith('/solutions') || hash === '#solutions-view') return 'solutions';
+  if (path.endsWith('/architecture') || hash === '#architecture-view') return 'architecture';
   if (path.endsWith('/security') || hash === '#security-view') return 'security';
   return 'home';
 }
+
+const VIEW_TITLES: Record<ActiveView, string> = {
+  home: 'Ritvam AI — Enterprise AI Infrastructure & Governance Control Plane',
+  solutions: 'Ritvam AI — Customer Use Cases & Case Studies',
+  architecture: 'Ritvam AI — System Architecture & Control Plane',
+  security: 'Ritvam AI — Enterprise Security & Compliance',
+};
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
   const [activeView, setActiveView] = useState<ActiveView>(getViewFromLocation);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+
+  useEffect(() => {
+    document.title = VIEW_TITLES[activeView];
+  }, [activeView]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -40,11 +53,13 @@ export function App() {
     const nextUrl =
       view === 'solutions'
         ? '/solutions'
-        : view === 'security'
-          ? '/security'
-          : sectionId && sectionId !== 'top'
-            ? `/#${sectionId}`
-            : '/';
+        : view === 'architecture'
+          ? '/architecture'
+          : view === 'security'
+            ? '/security'
+            : sectionId && sectionId !== 'top'
+              ? `/#${sectionId}`
+              : '/';
     if (window.location.pathname + window.location.hash !== nextUrl) {
       window.history.pushState({}, '', nextUrl);
     }
@@ -91,6 +106,13 @@ export function App() {
 
         {activeView === 'solutions' && (
           <UseCasesView onBackHome={() => handleNavigateView('home', 'top')} />
+        )}
+
+        {activeView === 'architecture' && (
+          <ArchitectureView
+            onBackHome={() => handleNavigateView('home', 'top')}
+            onOpenDemoModal={openDemoModal}
+          />
         )}
 
         {activeView === 'security' && (

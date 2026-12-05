@@ -9,8 +9,12 @@ interface FooterProps {
 
 export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterProps) {
   if (activeView !== 'home') {
-    const siblingView: ActiveView = activeView === 'security' ? 'solutions' : 'security';
-    const siblingLabel = activeView === 'security' ? 'Use Cases' : 'Security';
+    const allSubLinks: { view: ActiveView; label: string; href: string }[] = [
+      { view: 'solutions', label: 'Use Cases', href: '/solutions' },
+      { view: 'architecture', label: 'Architecture', href: '/architecture' },
+      { view: 'security', label: 'Security', href: '/security' },
+    ];
+    const subLinks = allSubLinks.filter((item) => item.view !== activeView);
 
     return (
       <footer className="bg-light-surface dark:bg-dark-surface-container-lowest py-12 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40">
@@ -18,9 +22,9 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
           <p className="font-body text-body-sm text-light-outline dark:text-dark-outline">
             © 2026 Ritvam AI. All rights reserved.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <a
-              href="#top"
+              href="/"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigateView('home', 'top');
@@ -29,16 +33,19 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
             >
               Home
             </a>
-            <a
-              href={`#${siblingView}-view`}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigateView(siblingView);
-              }}
-              className="font-body text-body-sm text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface"
-            >
-              {siblingLabel}
-            </a>
+            {subLinks.map((link) => (
+              <a
+                key={link.view}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigateView(link.view);
+                }}
+                className="font-body text-body-sm text-light-outline dark:text-dark-outline hover:text-light-on-surface dark:hover:text-dark-on-surface"
+              >
+                {link.label}
+              </a>
+            ))}
             <button
               type="button"
               onClick={onOpenDemoModal}
@@ -123,10 +130,10 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
               </li>
               <li>
                 <a
-                  href="#architecture"
+                  href="/architecture"
                   onClick={(e) => {
                     e.preventDefault();
-                    onNavigateView('home', 'architecture');
+                    onNavigateView('architecture');
                   }}
                   className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                 >

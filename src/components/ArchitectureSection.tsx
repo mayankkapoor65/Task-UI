@@ -32,7 +32,11 @@ const GATEWAY_CHECKS = [
   { stageIndex: 4, label: '3. Guardrails & Audit', latency: '3.1ms', accent: 'primary' as const },
 ];
 
-export function ArchitectureSection() {
+interface ArchitectureSectionProps {
+  hideHeader?: boolean;
+}
+
+export function ArchitectureSection({ hideHeader = false }: ArchitectureSectionProps) {
   const [activeTab, setActiveTab] = useState<SdkExample['id']>('openai');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [activeStage, setActiveStage] = useState<number>(2);
@@ -79,20 +83,22 @@ export function ArchitectureSection() {
       className="py-16 lg:py-24 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 bg-light-surface-container-low dark:bg-dark-surface-container-lowest"
     >
       <div className="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
-        <Reveal>
-          <div className="text-center max-w-3xl mx-auto mb-12 flex flex-col items-center gap-3">
-            <span className="font-mono text-mono-md text-light-primary dark:text-dark-primary">
-              SYSTEM ARCHITECTURE
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
-              Connecting enterprise data, AI models, and applications
-            </h2>
-            <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-              One architectural chokepoint sits between your internal applications and every foundation model,
-              unifying security, context, and routing.
-            </p>
-          </div>
-        </Reveal>
+        {!hideHeader && (
+          <Reveal>
+            <div className="text-center max-w-3xl mx-auto mb-12 flex flex-col items-center gap-3">
+              <span className="font-mono text-mono-md text-light-primary dark:text-dark-primary">
+                SYSTEM ARCHITECTURE
+              </span>
+              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+                Connecting enterprise data, AI models, and applications
+              </h2>
+              <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                One architectural chokepoint sits between your internal applications and every foundation model,
+                unifying security, context, and routing.
+              </p>
+            </div>
+          </Reveal>
+        )}
 
         {/* 3-Tier Horizontal Architecture Diagram */}
         <Reveal delayMs={80}>
