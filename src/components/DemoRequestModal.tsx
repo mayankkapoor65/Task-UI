@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Cloud, GitFork, ShieldCheck, X } from 'lucide-react';
 
 interface DemoRequestModalProps {
   isOpen: boolean;
@@ -20,6 +20,30 @@ interface FormErrors {
   company?: string;
 }
 
+const DEPLOYMENT_OPTIONS = [
+  {
+    value: 'vpc',
+    label: 'Private VPC (AWS / Azure / GCP)',
+    shortLabel: 'Private VPC',
+    tag: 'VPC_ISOLATED',
+    icon: Cloud,
+  },
+  {
+    value: 'hybrid',
+    label: 'Hybrid Control Plane',
+    shortLabel: 'Hybrid Control Plane',
+    tag: 'HYBRID_MESH',
+    icon: GitFork,
+  },
+  {
+    value: 'airgapped',
+    label: 'Air-Gapped On-Premises',
+    shortLabel: 'Air-Gapped On-Prem',
+    tag: 'AIR_GAPPED',
+    icon: ShieldCheck,
+  },
+] as const;
+
 const INITIAL_VALUES: FormValues = {
   name: '',
   email: '',
@@ -34,19 +58,26 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [isDeploymentOpen, setIsDeploymentOpen] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setSubmitted(false);
     setErrors({});
+    setIsDeploymentOpen(false);
     const timer = window.setTimeout(() => {
       nameInputRef.current?.focus();
     }, 10);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onClose();
+        if (isDeploymentOpen) {
+          setIsDeploymentOpen(false);
+        } else {
+          onClose();
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -54,9 +85,23 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
       window.clearTimeout(timer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, isDeploymentOpen, onClose]);
+
+  useEffect(() => {
+    if (!isDeploymentOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDeploymentOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, [isDeploymentOpen]);
 
   if (!isOpen) return null;
+
+  const selectedDeployment =
+    DEPLOYMENT_OPTIONS.find((opt) => opt.value === values.deployment) ?? DEPLOYMENT_OPTIONS[0];
 
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
@@ -79,6 +124,7 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
     const validationErrors = validate();
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length === 0) {
+      setIsDeploymentOpen(false);
       setSubmitted(true);
     }
   };
@@ -87,6 +133,7 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
     setValues(INITIAL_VALUES);
     setErrors({});
     setSubmitted(false);
+    setIsDeploymentOpen(false);
     onClose();
   };
 
@@ -197,21 +244,94 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
                 )}
               </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="demo-deployment" className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+              <div ref={dropdownRef} className="relative flex flex-col gap-1.5">
+                <label
+                  id="demo-deployment-label"
+                  htmlFor="demo-deployment"
+                  className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+                >
                   Deployment Model
                 </label>
-                <select
+                <button
                   id="demo-deployment"
-                  name="deployment"
-                  value={values.deployment}
-                  onChange={(e) => setValues((prev) => ({ ...prev, deployment: e.target.value }))}
-                  className={inputClass(false)}
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={isDeploymentOpen}
+                  aria-labelledby="demo-deployment-label demo-deployment"
+                  onClick={() => setIsDeploymentOpen((prev) => !prev)}
+                  className={`group w-full rounded bg-light-surface-container dark:bg-dark-surface-container-lowest border pl-3.5 pr-2 py-2 flex items-center justify-between gap-2 text-left transition-colors duration-state-change focus:outline-none focus:ring-1 ${
+                    isDeploymentOpen
+                      ? 'border-light-primary dark:border-dark-primary ring-1 ring-light-primary dark:ring-dark-primary'
+                      : 'border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary'
+                  }`}
                 >
-                  <option value="vpc">Private VPC (AWS / Azure / GCP)</option>
-                  <option value="hybrid">Hybrid Control Plane</option>
-                  <option value="airgapped">Air-Gapped On-Premises</option>
-                </select>
+                  <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">
+                    {selectedDeployment.shortLabel}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`shrink-0 w-7 h-7 rounded flex items-center justify-center border transition-colors duration-state-change ${
+                      isDeploymentOpen
+                        ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-light-primary dark:border-dark-primary'
+                        : 'bg-light-surface-container-high dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border-light-outline-variant/70 dark:border-dark-outline-variant/60 group-hover:border-primary-60/60'
+                    }`}
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-surface-enter ease-surface-enter ${
+                        isDeploymentOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </span>
+                </button>
+
+                {isDeploymentOpen && (
+                  <ul
+                    role="listbox"
+                    aria-labelledby="demo-deployment-label"
+                    className="animate-panel-swap absolute left-0 right-0 top-full mt-1.5 z-20 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-xl p-1.5 flex flex-col gap-1"
+                  >
+                    {DEPLOYMENT_OPTIONS.map((option) => {
+                      const Icon = option.icon;
+                      const isSelected = option.value === values.deployment;
+                      return (
+                        <li key={option.value} role="option" aria-selected={isSelected}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setValues((prev) => ({ ...prev, deployment: option.value }));
+                              setIsDeploymentOpen(false);
+                            }}
+                            className={`w-full rounded px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors duration-state-change ${
+                              isSelected
+                                ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+                                : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <Icon
+                                className={`w-4 h-4 shrink-0 ${
+                                  isSelected
+                                    ? 'text-light-primary dark:text-dark-primary'
+                                    : 'text-light-outline dark:text-dark-outline'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <div className="flex flex-col min-w-0">
+                                <span className="font-label text-label-md truncate">{option.label}</span>
+                                <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline">
+                                  {option.tag}
+                                </span>
+                              </div>
+                            </div>
+                            {isSelected && (
+                              <Check className="w-4 h-4 text-success shrink-0" aria-hidden="true" />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </div>
             </div>
 
@@ -232,10 +352,10 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
 
             <button
               type="submit"
-              className="mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              className="group mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
             >
               <span>Submit Demo Request</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
           </form>
         ) : (
@@ -244,7 +364,8 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
               REQUEST CONFIRMED (PROTOTYPE)
             </span>
             <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
-              Thank you, {values.name}. Your demo request for {values.company} has been validated.
+              Thank you, {values.name}. Your demo request for {values.company} ({selectedDeployment.label}) has
+              been validated.
             </p>
             <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Note: This frontend prototype validates inputs locally and does not transmit data to an external
@@ -263,4 +384,3 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
     </div>
   );
 }
-
