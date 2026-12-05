@@ -6,9 +6,13 @@ import { Reveal } from './Reveal';
 
 interface CapabilitiesSectionProps {
   onOpenDemoModal: () => void;
+  hideHeader?: boolean;
 }
 
-export function CapabilitiesSection({ onOpenDemoModal }: CapabilitiesSectionProps) {
+export function CapabilitiesSection({
+  onOpenDemoModal,
+  hideHeader = false,
+}: CapabilitiesSectionProps) {
   const [activeId, setActiveId] = useState<CapabilityId>('governance');
 
   const activeCapability =
@@ -20,25 +24,27 @@ export function CapabilitiesSection({ onOpenDemoModal }: CapabilitiesSectionProp
       className="py-16 lg:py-24 border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 bg-light-surface-container-low dark:bg-dark-surface-container-lowest"
     >
       <div className="max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl">
-        <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div className="max-w-2xl flex flex-col gap-3">
-            <span className="font-mono text-mono-md text-light-primary dark:text-dark-primary">
-              PLATFORM CAPABILITIES
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
-              Four infrastructure pillars. One unified control plane.
-            </h2>
-            <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-              Select a capability card below to inspect how Ritvam AI enforces policy, traces execution,
-              grounds context, and routes inference.
-            </p>
-          </div>
-          <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
-            CLICK ANY PILLAR TO INSPECT
-          </span>
-          </div>
-        </Reveal>
+        {!hideHeader && (
+          <Reveal>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div className="max-w-2xl flex flex-col gap-3">
+                <span className="font-mono text-mono-md text-light-primary dark:text-dark-primary">
+                  PLATFORM CAPABILITIES
+                </span>
+                <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+                  Four infrastructure pillars. One unified control plane.
+                </h2>
+                <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Select a capability card below to inspect how Ritvam AI enforces policy, traces execution,
+                  grounds context, and routes inference.
+                </p>
+              </div>
+              <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                CLICK ANY PILLAR TO INSPECT
+              </span>
+            </div>
+          </Reveal>
+        )}
 
         {/* 2x2 Grid on Desktop/Tablet, 1-Column on Mobile */}
         <Reveal delayMs={80}>

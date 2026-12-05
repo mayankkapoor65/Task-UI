@@ -3,7 +3,7 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Theme } from '../hooks/useTheme';
 import { BrandMark } from './BrandMark';
 
-export type ActiveView = 'home' | 'solutions' | 'architecture' | 'security';
+export type ActiveView = 'home' | 'platform' | 'solutions' | 'architecture' | 'security';
 
 interface HeaderProps {
   theme: Theme;
@@ -53,12 +53,13 @@ export function Header({
 
         <nav className="hidden md:flex items-center gap-8" aria-label="Primary Navigation">
           <a
-            href="#platform"
+            href="/platform"
+            aria-current={activeView === 'platform' ? 'page' : undefined}
             onClick={(e) => {
               e.preventDefault();
-              handleLinkClick('home', 'platform');
+              handleLinkClick('platform');
             }}
-            className={navLinkClass(false)}
+            className={navLinkClass(activeView === 'platform')}
           >
             Platform
           </a>
@@ -143,12 +144,12 @@ export function Header({
         >
           <nav className="flex flex-col gap-3" aria-label="Mobile Navigation">
             <a
-              href="#platform"
+              href="/platform"
               onClick={(e) => {
                 e.preventDefault();
-                handleLinkClick('home', 'platform');
+                handleLinkClick('platform');
               }}
-              className={`py-2 ${navLinkClass(false)}`}
+              className={`py-2 ${navLinkClass(activeView === 'platform')}`}
             >
               Platform
             </a>

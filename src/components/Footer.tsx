@@ -10,6 +10,7 @@ interface FooterProps {
 export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterProps) {
   if (activeView !== 'home') {
     const allSubLinks: { view: ActiveView; label: string; href: string }[] = [
+      { view: 'platform', label: 'Platform', href: '/platform' },
       { view: 'solutions', label: 'Use Cases', href: '/solutions' },
       { view: 'architecture', label: 'Architecture', href: '/architecture' },
       { view: 'security', label: 'Security', href: '/security' },
@@ -96,10 +97,10 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
               {['Governance', 'Observability', 'Context Engineering', 'Inference Gateway'].map((label) => (
                 <li key={label}>
                   <a
-                    href="#platform"
+                    href="/platform"
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigateView('home', 'platform');
+                      onNavigateView('platform');
                     }}
                     className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                   >

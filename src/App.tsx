@@ -10,6 +10,9 @@ import { SecuritySection } from './components/SecuritySection';
 import { UseCasesSection } from './components/UseCasesSection';
 import { useTheme } from './hooks/useTheme';
 
+const PlatformView = lazy(() =>
+  import('./pages/PlatformView').then((m) => ({ default: m.PlatformView }))
+);
 const UseCasesView = lazy(() =>
   import('./pages/UseCasesView').then((m) => ({ default: m.UseCasesView }))
 );
@@ -27,6 +30,7 @@ function getViewFromLocation(): ActiveView {
   if (typeof window === 'undefined') return 'home';
   const path = window.location.pathname.toLowerCase();
   const hash = window.location.hash.toLowerCase();
+  if (path.endsWith('/platform') || hash === '#platform-view') return 'platform';
   if (path.endsWith('/solutions') || hash === '#solutions-view') return 'solutions';
   if (path.endsWith('/architecture') || hash === '#architecture-view') return 'architecture';
   if (path.endsWith('/security') || hash === '#security-view') return 'security';
@@ -35,6 +39,7 @@ function getViewFromLocation(): ActiveView {
 
 const VIEW_TITLES: Record<ActiveView, string> = {
   home: 'Ritvam AI — Enterprise AI Infrastructure & Governance Control Plane',
+  platform: 'Ritvam AI — Platform Capabilities & Control Plane',
   solutions: 'Ritvam AI — Customer Use Cases & Case Studies',
   architecture: 'Ritvam AI — System Architecture & Control Plane',
   security: 'Ritvam AI — Enterprise Security & Compliance',
@@ -74,15 +79,17 @@ export function App() {
   const handleNavigateView = useCallback((view: ActiveView, sectionId?: string) => {
     setActiveView(view);
     const nextUrl =
-      view === 'solutions'
-        ? '/solutions'
-        : view === 'architecture'
-          ? '/architecture'
-          : view === 'security'
-            ? '/security'
-            : sectionId && sectionId !== 'top'
-              ? `/#${sectionId}`
-              : '/';
+      view === 'platform'
+        ? '/platform'
+        : view === 'solutions'
+          ? '/solutions'
+          : view === 'architecture'
+            ? '/architecture'
+            : view === 'security'
+              ? '/security'
+              : sectionId && sectionId !== 'top'
+                ? `/#${sectionId}`
+                : '/';
     if (window.location.pathname + window.location.hash !== nextUrl) {
       window.history.pushState({}, '', nextUrl);
     }
@@ -129,6 +136,13 @@ export function App() {
 
         {activeView !== 'home' && (
           <Suspense fallback={<RouteFallback />}>
+            {activeView === 'platform' && (
+              <PlatformView
+                onBackHome={() => handleNavigateView('home', 'top')}
+                onOpenDemoModal={openDemoModal}
+              />
+            )}
+
             {activeView === 'solutions' && (
               <UseCasesView onBackHome={() => handleNavigateView('home', 'top')} />
             )}
