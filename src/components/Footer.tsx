@@ -14,6 +14,7 @@ export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterPr
       { view: 'solutions', label: 'Use Cases', href: '/solutions' },
       { view: 'architecture', label: 'Architecture', href: '/architecture' },
       { view: 'security', label: 'Security', href: '/security' },
+      { view: 'login', label: 'Sign In', href: '/login' },
     ];
     const subLinks = allSubLinks.filter((item) => item.view !== activeView);
 

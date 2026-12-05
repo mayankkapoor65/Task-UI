@@ -23,7 +23,7 @@ The application introduces Ritvam AI as the governed control plane for enterpris
 | **Build Tool** | Vite | Fast HMR during development and optimized static bundle output for Vercel, Netlify, or GitHub Pages. |
 | **Styling** | Tailwind CSS + CSS Custom Properties (`src/styles/tokens.css`) | Preserves 1:1 token fidelity with the Stitch design system (`light-*` and `dark-*` surface tiers, typography scale, spacing) while exposing semantic CSS variables under `[data-theme="dark" | "light"]`. |
 | **Icons** | `lucide-react` + inline technical SVGs | Replaces external icon font CDNs with tree-shaken SVGs for faster first paint and reliable offline/static rendering. |
-| **Routing & Code Splitting** | Client-side History API routing (`/`, `/platform`, `/solutions`, `/architecture`, `/security`) + `React.lazy()` / `<Suspense>` | Keeps the primary landing page fast and self-contained while lazy-loading secondary views and the demo modal into separate Vite chunks. |
+| **Routing & Code Splitting** | Client-side History API routing (`/`, `/platform`, `/solutions`, `/architecture`, `/security`, `/login`, `/signup`) + `React.lazy()` / `<Suspense>` | Keeps the primary landing page fast and self-contained while lazy-loading secondary views, auth routes, and the demo modal into separate Vite chunks. |
 
 ### Prototypes vs. Production Integrations
 
@@ -31,6 +31,7 @@ The application introduces Ritvam AI as the governed control plane for enterpris
 - **SDK Quickstart & Copy (`ArchitectureSection.tsx`):** Uses local tab state and the browser Clipboard API (`navigator.clipboard.writeText`).
 - **Industry Filter (`UseCasesView.tsx`):** Filters case studies dynamically by industry (`BFSI`, `Legal & Risk`, `Platform Engineering`, `Healthcare & Security`).
 - **Demo Request Modal (`DemoRequestModal.tsx`):** Performs client-side validation (required fields and email format) and displays a **prototype confirmation state**. No backend endpoint or external CRM is connected.
+- **Customer Auth & Google OAuth (`AuthView.tsx`):** Provides dedicated `/login` and `/signup` routes with client-side validation, password strength checks, honeypot protection, and a **Google OAuth 2.0 consent flow preview** (set `VITE_GOOGLE_CLIENT_ID` or wire Supabase/Auth0 to persist sessions).
 
 ---
 
@@ -72,6 +73,7 @@ The application introduces Ritvam AI as the governed control plane for enterpris
     │   └── BrandMark.tsx            # Inline SVG brand logo
     └── pages/
         ├── ArchitectureView.tsx
+        ├── AuthView.tsx
         ├── PlatformView.tsx
         ├── SecurityComplianceView.tsx
         └── UseCasesView.tsx

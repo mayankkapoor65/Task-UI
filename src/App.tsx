@@ -22,6 +22,9 @@ const ArchitectureView = lazy(() =>
 const SecurityComplianceView = lazy(() =>
   import('./pages/SecurityComplianceView').then((m) => ({ default: m.SecurityComplianceView }))
 );
+const AuthView = lazy(() =>
+  import('./pages/AuthView').then((m) => ({ default: m.AuthView }))
+);
 const DemoRequestModal = lazy(() =>
   import('./components/DemoRequestModal').then((m) => ({ default: m.DemoRequestModal }))
 );
@@ -34,6 +37,8 @@ function getViewFromLocation(): ActiveView {
   if (path.endsWith('/solutions') || hash === '#solutions-view') return 'solutions';
   if (path.endsWith('/architecture') || hash === '#architecture-view') return 'architecture';
   if (path.endsWith('/security') || hash === '#security-view') return 'security';
+  if (path.endsWith('/login') || path.endsWith('/signin') || hash === '#login-view') return 'login';
+  if (path.endsWith('/signup') || path.endsWith('/register') || hash === '#signup-view') return 'signup';
   return 'home';
 }
 
@@ -43,6 +48,8 @@ const VIEW_TITLES: Record<ActiveView, string> = {
   solutions: 'Ritvam AI — Customer Use Cases & Case Studies',
   architecture: 'Ritvam AI — System Architecture & Control Plane',
   security: 'Ritvam AI — Enterprise Security & Compliance',
+  login: 'Ritvam AI — Sign In to Control Plane',
+  signup: 'Ritvam AI — Create Customer Account',
 };
 
 function RouteFallback() {
@@ -87,9 +94,13 @@ export function App() {
             ? '/architecture'
             : view === 'security'
               ? '/security'
-              : sectionId && sectionId !== 'top'
-                ? `/#${sectionId}`
-                : '/';
+              : view === 'login'
+                ? '/login'
+                : view === 'signup'
+                  ? '/signup'
+                  : sectionId && sectionId !== 'top'
+                    ? `/#${sectionId}`
+                    : '/';
     if (window.location.pathname + window.location.hash !== nextUrl) {
       window.history.pushState({}, '', nextUrl);
     }
@@ -156,6 +167,15 @@ export function App() {
 
             {activeView === 'security' && (
               <SecurityComplianceView
+                onBackHome={() => handleNavigateView('home', 'top')}
+                onOpenDemoModal={openDemoModal}
+              />
+            )}
+
+            {(activeView === 'login' || activeView === 'signup') && (
+              <AuthView
+                mode={activeView}
+                onSwitchMode={(nextMode) => handleNavigateView(nextMode)}
                 onBackHome={() => handleNavigateView('home', 'top')}
                 onOpenDemoModal={openDemoModal}
               />

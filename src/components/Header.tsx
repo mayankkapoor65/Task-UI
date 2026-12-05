@@ -3,7 +3,14 @@ import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Theme } from '../hooks/useTheme';
 import { BrandMark } from './BrandMark';
 
-export type ActiveView = 'home' | 'platform' | 'solutions' | 'architecture' | 'security';
+export type ActiveView =
+  | 'home'
+  | 'platform'
+  | 'solutions'
+  | 'architecture'
+  | 'security'
+  | 'login'
+  | 'signup';
 
 interface HeaderProps {
   theme: Theme;
@@ -51,7 +58,7 @@ export function Header({
           </span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-8" aria-label="Primary Navigation">
+        <nav className="hidden md:flex items-center gap-6 lg:gap-8" aria-label="Primary Navigation">
           <a
             href="/platform"
             aria-current={activeView === 'platform' ? 'page' : undefined}
@@ -111,6 +118,22 @@ export function Header({
               <Moon className="w-[18px] h-[18px]" aria-hidden="true" />
             )}
           </button>
+
+          <a
+            href="/login"
+            aria-current={activeView === 'login' || activeView === 'signup' ? 'page' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick('login');
+            }}
+            className={`hidden sm:inline-flex shrink-0 items-center justify-center px-3.5 py-2 rounded border font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary ${
+              activeView === 'login' || activeView === 'signup'
+                ? 'border-light-primary dark:border-dark-primary bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary'
+                : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+            }`}
+          >
+            Sign In
+          </a>
 
           <button
             type="button"
@@ -182,6 +205,17 @@ export function Header({
               className={`py-2 ${navLinkClass(activeView === 'security')}`}
             >
               Security
+            </a>
+            <a
+              href="/login"
+              aria-current={activeView === 'login' || activeView === 'signup' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('login');
+              }}
+              className={`py-2 ${navLinkClass(activeView === 'login' || activeView === 'signup')}`}
+            >
+              Sign In
             </a>
             <button
               type="button"
