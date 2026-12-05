@@ -12,13 +12,22 @@ interface FormValues {
   company: string;
   deployment: string;
   message: string;
+  website: string; // Honeypot field for automated bots
 }
 
 interface FormErrors {
   name?: string;
   email?: string;
   company?: string;
+  message?: string;
 }
+
+const MAX_LENGTHS = {
+  name: 100,
+  email: 150,
+  company: 120,
+  message: 1000,
+} as const;
 
 const DEPLOYMENT_OPTIONS = [
   {
@@ -50,14 +59,16 @@ const INITIAL_VALUES: FormValues = {
   company: '',
   deployment: 'vpc',
   message: '',
+  website: '',
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeploymentOpen, setIsDeploymentOpen] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -103,29 +114,54 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
   const selectedDeployment =
     DEPLOYMENT_OPTIONS.find((opt) => opt.value === values.deployment) ?? DEPLOYMENT_OPTIONS[0];
 
-  const validate = (): FormErrors => {
+  const validate = (trimmed: FormValues): FormErrors => {
     const nextErrors: FormErrors = {};
-    if (!values.name.trim()) {
+    if (!trimmed.name) {
       nextErrors.name = 'Please enter your full name.';
+    } else if (trimmed.name.length > MAX_LENGTHS.name) {
+      nextErrors.name = `Full name must be ${MAX_LENGTHS.name} characters or fewer.`;
     }
-    if (!values.email.trim()) {
+    if (!trimmed.email) {
       nextErrors.email = 'Please enter your work email.';
-    } else if (!EMAIL_PATTERN.test(values.email.trim())) {
+    } else if (trimmed.email.length > MAX_LENGTHS.email || !EMAIL_PATTERN.test(trimmed.email)) {
       nextErrors.email = 'Please enter a valid email address.';
     }
-    if (!values.company.trim()) {
+    if (!trimmed.company) {
       nextErrors.company = 'Please enter your company name.';
+    } else if (trimmed.company.length > MAX_LENGTHS.company) {
+      nextErrors.company = `Company name must be ${MAX_LENGTHS.company} characters or fewer.`;
+    }
+    if (trimmed.message.length > MAX_LENGTHS.message) {
+      nextErrors.message = `Message must be ${MAX_LENGTHS.message} characters or fewer.`;
     }
     return nextErrors;
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const validationErrors = validate();
+    if (isSubmitting) return;
+
+    // Silently reject automated bot submissions that populate the hidden honeypot field
+    if (values.website.trim().length > 0) {
+      return;
+    }
+
+    const normalized: FormValues = {
+      ...values,
+      name: values.name.trim(),
+      email: values.email.trim(),
+      company: values.company.trim(),
+      message: values.message.trim(),
+    };
+
+    const validationErrors = validate(normalized);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length === 0) {
+      setIsSubmitting(true);
+      setValues(normalized);
       setIsDeploymentOpen(false);
       setSubmitted(true);
+      setIsSubmitting(false);
     }
   };
 
@@ -179,6 +215,20 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
 
         {!submitted ? (
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+            {/* Hidden honeypot field to trap automated form spam */}
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="demo-website">Website</label>
+              <input
+                id="demo-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={values.website}
+                onChange={(e) => setValues((prev) => ({ ...prev, website: e.target.value }))}
+              />
+            </div>
+
             <div className="flex flex-col gap-1.5">
               <label htmlFor="demo-name" className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                 Full Name
@@ -188,6 +238,8 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
                 id="demo-name"
                 name="name"
                 type="text"
+                maxLength={MAX_LENGTHS.name}
+                autoComplete="name"
                 value={values.name}
                 onChange={(e) => setValues((prev) => ({ ...prev, name: e.target.value }))}
                 aria-invalid={Boolean(errors.name)}
@@ -209,6 +261,8 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
                 id="demo-email"
                 name="email"
                 type="email"
+                maxLength={MAX_LENGTHS.email}
+                autoComplete="email"
                 value={values.email}
                 onChange={(e) => setValues((prev) => ({ ...prev, email: e.target.value }))}
                 aria-invalid={Boolean(errors.email)}
@@ -231,6 +285,8 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
                   id="demo-company"
                   name="company"
                   type="text"
+                  maxLength={MAX_LENGTHS.company}
+                  autoComplete="organization"
                   value={values.company}
                   onChange={(e) => setValues((prev) => ({ ...prev, company: e.target.value }))}
                   aria-invalid={Boolean(errors.company)}
@@ -343,11 +399,18 @@ export function DemoRequestModal({ isOpen, onClose }: DemoRequestModalProps) {
                 id="demo-message"
                 name="message"
                 rows={3}
+                maxLength={MAX_LENGTHS.message}
                 value={values.message}
                 onChange={(e) => setValues((prev) => ({ ...prev, message: e.target.value }))}
+                aria-invalid={Boolean(errors.message)}
                 placeholder="Tell us about your AI governance, VPC deployment, or compliance requirements..."
-                className={inputClass(false)}
+                className={inputClass(Boolean(errors.message))}
               />
+              {errors.message && (
+                <p role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
+                  {errors.message}
+                </p>
+              )}
             </div>
 
             <button
