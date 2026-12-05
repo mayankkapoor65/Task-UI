@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { ArchitectureSection } from './components/ArchitectureSection';
 import { CapabilitiesSection } from './components/CapabilitiesSection';
-import { DemoRequestModal } from './components/DemoRequestModal';
 import { FaqSection } from './components/FaqSection';
 import { FinalCtaSection } from './components/FinalCtaSection';
 import { Footer } from './components/Footer';
@@ -10,9 +9,19 @@ import { HeroSection } from './components/HeroSection';
 import { SecuritySection } from './components/SecuritySection';
 import { UseCasesSection } from './components/UseCasesSection';
 import { useTheme } from './hooks/useTheme';
-import { ArchitectureView } from './pages/ArchitectureView';
-import { SecurityComplianceView } from './pages/SecurityComplianceView';
-import { UseCasesView } from './pages/UseCasesView';
+
+const UseCasesView = lazy(() =>
+  import('./pages/UseCasesView').then((m) => ({ default: m.UseCasesView }))
+);
+const ArchitectureView = lazy(() =>
+  import('./pages/ArchitectureView').then((m) => ({ default: m.ArchitectureView }))
+);
+const SecurityComplianceView = lazy(() =>
+  import('./pages/SecurityComplianceView').then((m) => ({ default: m.SecurityComplianceView }))
+);
+const DemoRequestModal = lazy(() =>
+  import('./components/DemoRequestModal').then((m) => ({ default: m.DemoRequestModal }))
+);
 
 function getViewFromLocation(): ActiveView {
   if (typeof window === 'undefined') return 'home';
@@ -30,6 +39,20 @@ const VIEW_TITLES: Record<ActiveView, string> = {
   architecture: 'Ritvam AI — System Architecture & Control Plane',
   security: 'Ritvam AI — Enterprise Security & Compliance',
 };
+
+function RouteFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="min-h-[60vh] flex items-center justify-center bg-light-surface dark:bg-dark-surface px-gutter-lg"
+    >
+      <span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        LOADING_VIEW // RITVAM_CONTROL_PLANE
+      </span>
+    </div>
+  );
+}
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
@@ -104,22 +127,26 @@ export function App() {
           </>
         )}
 
-        {activeView === 'solutions' && (
-          <UseCasesView onBackHome={() => handleNavigateView('home', 'top')} />
-        )}
+        {activeView !== 'home' && (
+          <Suspense fallback={<RouteFallback />}>
+            {activeView === 'solutions' && (
+              <UseCasesView onBackHome={() => handleNavigateView('home', 'top')} />
+            )}
 
-        {activeView === 'architecture' && (
-          <ArchitectureView
-            onBackHome={() => handleNavigateView('home', 'top')}
-            onOpenDemoModal={openDemoModal}
-          />
-        )}
+            {activeView === 'architecture' && (
+              <ArchitectureView
+                onBackHome={() => handleNavigateView('home', 'top')}
+                onOpenDemoModal={openDemoModal}
+              />
+            )}
 
-        {activeView === 'security' && (
-          <SecurityComplianceView
-            onBackHome={() => handleNavigateView('home', 'top')}
-            onOpenDemoModal={openDemoModal}
-          />
+            {activeView === 'security' && (
+              <SecurityComplianceView
+                onBackHome={() => handleNavigateView('home', 'top')}
+                onOpenDemoModal={openDemoModal}
+              />
+            )}
+          </Suspense>
         )}
       </main>
 
@@ -129,10 +156,13 @@ export function App() {
         onOpenDemoModal={openDemoModal}
       />
 
-      <DemoRequestModal isOpen={isDemoModalOpen} onClose={closeDemoModal} />
+      {isDemoModalOpen && (
+        <Suspense fallback={null}>
+          <DemoRequestModal isOpen={isDemoModalOpen} onClose={closeDemoModal} />
+        </Suspense>
+      )}
     </div>
   );
 }
 
 export default App;
-
