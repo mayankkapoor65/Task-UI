@@ -5,16 +5,17 @@ interface FooterProps {
   activeView: ActiveView;
   onNavigateView: (view: ActiveView, sectionId?: string) => void;
   onOpenDemoModal: () => void;
+  isSignedIn?: boolean;
 }
 
-export function Footer({ activeView, onNavigateView, onOpenDemoModal }: FooterProps) {
+export function Footer({ activeView, onNavigateView, onOpenDemoModal, isSignedIn }: FooterProps) {
   if (activeView !== 'home') {
     const allSubLinks: { view: ActiveView; label: string; href: string }[] = [
       { view: 'platform', label: 'Platform', href: '/platform' },
       { view: 'solutions', label: 'Use Cases', href: '/solutions' },
       { view: 'architecture', label: 'Architecture', href: '/architecture' },
       { view: 'security', label: 'Security', href: '/security' },
-      { view: 'login', label: 'Sign In', href: '/login' },
+      { view: 'login', label: isSignedIn ? 'Account' : 'Sign In', href: '/login' },
     ];
     const subLinks = allSubLinks.filter((item) => item.view !== activeView);
 

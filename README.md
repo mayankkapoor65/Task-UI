@@ -53,6 +53,7 @@ The application introduces Ritvam AI as the governed control plane for enterpris
     │   ├── tokens.css               # Light/dark CSS custom properties
     │   └── global.css               # Tailwind directives & reduced-motion grid/flow styles
     ├── hooks/
+    │   ├── useAuth.ts               # Tab-scoped customer auth session state & Sign Out helper
     │   └── useTheme.ts              # Light/dark toggle with localStorage & system preference
     ├── data/
     │   ├── capabilities.ts          # Four core capability definitions

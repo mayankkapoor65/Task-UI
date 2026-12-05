@@ -8,6 +8,7 @@ import { ActiveView, Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { SecuritySection } from './components/SecuritySection';
 import { UseCasesSection } from './components/UseCasesSection';
+import { useAuth } from './hooks/useAuth';
 import { useTheme } from './hooks/useTheme';
 
 const PlatformView = lazy(() =>
@@ -68,6 +69,7 @@ function RouteFallback() {
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
+  const { currentUser, signIn, signOut } = useAuth();
   const [activeView, setActiveView] = useState<ActiveView>(getViewFromLocation);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
 
@@ -127,6 +129,8 @@ export function App() {
         activeView={activeView}
         onNavigateView={handleNavigateView}
         onOpenDemoModal={openDemoModal}
+        currentUser={currentUser}
+        onSignOut={signOut}
       />
 
       <main id="top" className="flex-1">
@@ -175,6 +179,9 @@ export function App() {
             {(activeView === 'login' || activeView === 'signup') && (
               <AuthView
                 mode={activeView}
+                currentUser={currentUser}
+                onSignInSuccess={signIn}
+                onSignOut={signOut}
                 onSwitchMode={(nextMode) => handleNavigateView(nextMode)}
                 onBackHome={() => handleNavigateView('home', 'top')}
                 onOpenDemoModal={openDemoModal}
@@ -188,6 +195,7 @@ export function App() {
         activeView={activeView}
         onNavigateView={handleNavigateView}
         onOpenDemoModal={openDemoModal}
+        isSignedIn={Boolean(currentUser)}
       />
 
       {isDemoModalOpen && (

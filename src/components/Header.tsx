@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, LogOut, Menu, Moon, Sun, UserCheck, X } from 'lucide-react';
+import { AuthUser } from '../hooks/useAuth';
 import { Theme } from '../hooks/useTheme';
 import { BrandMark } from './BrandMark';
 
@@ -18,6 +19,8 @@ interface HeaderProps {
   activeView: ActiveView;
   onNavigateView: (view: ActiveView, sectionId?: string) => void;
   onOpenDemoModal: () => void;
+  currentUser: AuthUser | null;
+  onSignOut: () => void;
 }
 
 export function Header({
@@ -26,13 +29,46 @@ export function Header({
   activeView,
   onNavigateView,
   onOpenDemoModal,
+  currentUser,
+  onSignOut,
 }: HeaderProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isAccountMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(event.target as Node)) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isAccountMenuOpen]);
 
   const handleLinkClick = (view: ActiveView, sectionId?: string) => {
     setIsMobileMenuOpen(false);
+    setIsAccountMenuOpen(false);
     onNavigateView(view, sectionId);
   };
+
+  const handleSignOutClick = () => {
+    setIsAccountMenuOpen(false);
+    setIsMobileMenuOpen(false);
+    onSignOut();
+  };
+
+  const shortName = currentUser?.name.split(/\s+/)[0] || 'Account';
 
   const navLinkClass = (isCurrent: boolean) =>
     `font-label text-label-lg transition-colors duration-state-change ease-state-change ${
@@ -119,21 +155,96 @@ export function Header({
             )}
           </button>
 
-          <a
-            href="/login"
-            aria-current={activeView === 'login' || activeView === 'signup' ? 'page' : undefined}
-            onClick={(e) => {
-              e.preventDefault();
-              handleLinkClick('login');
-            }}
-            className={`hidden sm:inline-flex shrink-0 items-center justify-center px-3.5 py-2 rounded border font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary ${
-              activeView === 'login' || activeView === 'signup'
-                ? 'border-light-primary dark:border-dark-primary bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary'
-                : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-            }`}
-          >
-            Sign In
-          </a>
+          {currentUser ? (
+            <div ref={accountMenuRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={isAccountMenuOpen}
+                onClick={() => setIsAccountMenuOpen((prev) => !prev)}
+                className="inline-flex shrink-0 items-center gap-2 pl-2 pr-3 py-1.5 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-6 h-6 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm flex items-center justify-center shrink-0"
+                >
+                  {currentUser.initials}
+                </span>
+                <span className="font-label text-label-lg max-w-[110px] truncate">{shortName}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-light-on-surface-variant dark:text-dark-on-surface-variant transition-transform duration-state-change ${
+                    isAccountMenuOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {isAccountMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Account menu"
+                  className="animate-panel-swap absolute right-0 top-full mt-2 w-72 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl p-3 flex flex-col gap-2.5 z-50"
+                >
+                  <div className="px-2 py-1.5 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/50 flex flex-col gap-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-success">
+                        <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
+                        SIGNED IN
+                      </span>
+                      <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline truncate">
+                        {currentUser.provider}
+                      </span>
+                    </div>
+                    <span className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate mt-0.5">
+                      {currentUser.name}
+                    </span>
+                    <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                      {currentUser.email}
+                    </span>
+                    <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline truncate">
+                      {currentUser.company}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => handleLinkClick('login')}
+                    className="w-full rounded-xl px-3 py-2 flex items-center gap-2.5 text-left font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+                  >
+                    <UserCheck className="w-4 h-4 text-light-primary dark:text-dark-primary" aria-hidden="true" />
+                    <span>Account Overview</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleSignOutClick}
+                    className="w-full rounded-xl px-3 py-2 flex items-center gap-2.5 text-left font-label text-label-md text-light-error dark:text-dark-error hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+                  >
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <a
+              href="/login"
+              aria-current={activeView === 'login' || activeView === 'signup' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                handleLinkClick('login');
+              }}
+              className={`hidden sm:inline-flex shrink-0 items-center justify-center px-3.5 py-2 rounded border font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary ${
+                activeView === 'login' || activeView === 'signup'
+                  ? 'border-light-primary dark:border-dark-primary bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary'
+                  : 'border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+              }`}
+            >
+              Sign In
+            </a>
+          )}
 
           <button
             type="button"
@@ -206,17 +317,54 @@ export function Header({
             >
               Security
             </a>
-            <a
-              href="/login"
-              aria-current={activeView === 'login' || activeView === 'signup' ? 'page' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                handleLinkClick('login');
-              }}
-              className={`py-2 ${navLinkClass(activeView === 'login' || activeView === 'signup')}`}
-            >
-              Sign In
-            </a>
+            {currentUser ? (
+              <div className="mt-1 p-3 rounded-xl bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant/70 dark:border-dark-outline-variant/60 flex flex-col gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md flex items-center justify-center shrink-0"
+                  >
+                    {currentUser.initials}
+                  </span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+                      {currentUser.name}
+                    </span>
+                    <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                      {currentUser.email}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleLinkClick('login')}
+                    className="flex-1 py-1.5 px-3 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+                  >
+                    Account
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSignOutClick}
+                    className="flex-1 py-1.5 px-3 rounded border border-light-error/50 dark:border-dark-error/50 font-label text-label-md text-light-error dark:text-dark-error"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <a
+                href="/login"
+                aria-current={activeView === 'login' || activeView === 'signup' ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLinkClick('login');
+                }}
+                className={`py-2 ${navLinkClass(activeView === 'login' || activeView === 'signup')}`}
+              >
+                Sign In
+              </a>
+            )}
             <button
               type="button"
               onClick={() => {

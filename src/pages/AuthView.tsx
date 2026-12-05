@@ -10,11 +10,15 @@ import {
   X,
 } from 'lucide-react';
 import { BrandMark } from '../components/BrandMark';
+import { AuthUser, computeInitials } from '../hooks/useAuth';
 
 export type AuthMode = 'login' | 'signup';
 
 interface AuthViewProps {
   mode: AuthMode;
+  currentUser: AuthUser | null;
+  onSignInSuccess: (user: Omit<AuthUser, 'initials'> & { initials?: string }) => void;
+  onSignOut: () => void;
   onSwitchMode: (mode: AuthMode) => void;
   onBackHome: () => void;
   onOpenDemoModal: () => void;
@@ -31,13 +35,6 @@ interface AuthFormErrors {
   email?: string;
   password?: string;
   company?: string;
-}
-
-interface AuthenticatedProfile {
-  name: string;
-  email: string;
-  company: string;
-  provider: 'Google OAuth (One-Tap)' | 'Google OAuth 2.0' | 'Work Email & Password' | 'Mobile Passkey QR';
 }
 
 const MAX_LENGTHS = {
@@ -157,7 +154,15 @@ function InstantLoginQrCard({ onSimulateScan }: { onSimulateScan: () => void }) 
   );
 }
 
-export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: AuthViewProps) {
+export function AuthView({
+  mode,
+  currentUser,
+  onSignInSuccess,
+  onSignOut,
+  onSwitchMode,
+  onBackHome,
+  onOpenDemoModal,
+}: AuthViewProps) {
   const [values, setValues] = useState<AuthFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<AuthFormErrors>({});
   const [showPassword, setShowPassword] = useState(false);
@@ -168,7 +173,6 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [googleEmailInput, setGoogleEmailInput] = useState('');
   const [googleEmailError, setGoogleEmailError] = useState('');
-  const [authenticatedUser, setAuthenticatedUser] = useState<AuthenticatedProfile | null>(null);
 
   const isSignup = mode === 'signup';
 
@@ -239,7 +243,7 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
         .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
         .join(' ') || 'Enterprise User';
 
-    setAuthenticatedUser({
+    onSignInSuccess({
       name: derivedName,
       email: cleanEmail,
       company: isSignup ? values.company.trim() : cleanEmail.split('@')[1] || 'Verified Workspace',
@@ -249,10 +253,11 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
   };
 
   const handleDirectOneTapSignIn = (account: (typeof QUICK_GOOGLE_ACCOUNTS)[number]) => {
-    setAuthenticatedUser({
+    onSignInSuccess({
       name: account.name,
       email: account.email,
       company: account.company,
+      initials: account.initials,
       provider: 'Google OAuth (One-Tap)',
     });
     setShowGoogleModal(false);
@@ -280,17 +285,18 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
         .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
         .join(' ') || 'Google Workspace User';
 
-    setAuthenticatedUser({
+    onSignInSuccess({
       name: formattedName,
       email: targetEmail,
       company: values.company.trim() || targetEmail.split('@')[1] || 'Google Workspace',
+      initials: computeInitials(formattedName),
       provider: 'Google OAuth 2.0',
     });
     setShowGoogleModal(false);
   };
 
   const handleSimulateQrLogin = () => {
-    setAuthenticatedUser({
+    onSignInSuccess({
       name: 'Verified Passkey Session',
       email: 'security-lead@enterprise-ai.com',
       company: 'Hardware Passkey Workspace',
@@ -299,7 +305,7 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
   };
 
   const handleSignOut = () => {
-    setAuthenticatedUser(null);
+    onSignOut();
     setValues(INITIAL_VALUES);
     setErrors({});
     setShowPassword(false);
@@ -316,7 +322,7 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
       />
 
       {/* Top-Right Google One-Tap Card (matches Screenshot 1 behavior) */}
-      {!authenticatedUser && showOneTap && (
+      {!currentUser && showOneTap && (
         <aside
           aria-label="Google One-Tap quick sign in"
           className="hidden sm:flex fixed top-20 right-4 lg:right-6 z-40 w-[320px] flex-col rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl overflow-hidden animate-panel-swap"
@@ -377,7 +383,7 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
       {/* Main Centered Auth Card */}
       <div
         className={`relative z-10 w-full rounded-3xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl animate-modal-in ${
-          authenticatedUser || isSignup ? 'max-w-[440px]' : 'max-w-[760px]'
+          currentUser || isSignup ? 'max-w-[440px]' : 'max-w-[760px]'
         }`}
       >
         {/* Close X Button (Top-Right, matching Screenshot 2 & modal flow) */}
@@ -390,19 +396,19 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
-        {authenticatedUser ? (
+        {currentUser ? (
           <div className="p-7 sm:p-9 flex flex-col items-center text-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-success-container text-on-success-container flex items-center justify-center">
               <UserCheck className="w-6 h-6" aria-hidden="true" />
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="font-mono text-mono-sm text-success">AUTHENTICATED // PROTOTYPE SESSION</span>
+              <span className="font-mono text-mono-sm text-success">ACTIVE SESSION // SIGNED IN</span>
               <h1 className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
-                Welcome, {authenticatedUser.name}
+                Welcome, {currentUser.name}
               </h1>
               <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Signed in directly via <strong>{authenticatedUser.provider}</strong>
+                Signed in via <strong>{currentUser.provider}</strong>
               </p>
             </div>
 
@@ -412,7 +418,7 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
                   WORK EMAIL
                 </span>
                 <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface break-all">
-                  {authenticatedUser.email}
+                  {currentUser.email}
                 </span>
               </div>
               <div>
@@ -420,14 +426,14 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
                   ORGANIZATION
                 </span>
                 <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                  {authenticatedUser.company}
+                  {currentUser.company}
                 </span>
               </div>
             </div>
 
             <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              This prototype signs in cleanly in-memory with zero client-side password storage. Connect Google Cloud
-              Client ID or Supabase/Auth0 to persist sessions.
+              Your active session stays available in the top navigation bar across pages until you click{' '}
+              <strong>Sign Out</strong> or close this browser tab.
             </p>
 
             <div className="w-full flex flex-col gap-2.5 pt-1">
@@ -441,9 +447,9 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full py-2.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md"
+                className="w-full py-2.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:border-light-error dark:hover:border-dark-error hover:text-light-error dark:hover:text-dark-error transition-colors duration-state-change"
               >
-                Switch Account / Sign Out
+                Sign Out / Switch Account
               </button>
             </div>
           </div>
