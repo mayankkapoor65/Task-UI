@@ -1,15 +1,15 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronDown,
+  Building2,
   Eye,
   EyeOff,
-  Lock,
+  Info,
+  QrCode,
   ShieldCheck,
   UserCheck,
+  X,
 } from 'lucide-react';
+import { BrandMark } from '../components/BrandMark';
 
 export type AuthMode = 'login' | 'signup';
 
@@ -21,91 +21,79 @@ interface AuthViewProps {
 }
 
 interface AuthFormValues {
-  name: string;
   email: string;
-  company: string;
-  role: string;
   password: string;
-  acceptTerms: boolean;
-  rememberDevice: boolean;
+  company: string;
   website: string; // Honeypot field for automated bots
 }
 
 interface AuthFormErrors {
-  name?: string;
   email?: string;
-  company?: string;
   password?: string;
-  acceptTerms?: string;
+  company?: string;
 }
 
 interface AuthenticatedProfile {
   name: string;
   email: string;
   company: string;
-  role: string;
-  provider: 'Google OAuth 2.0' | 'Work Email & Password';
+  provider: 'Google OAuth (One-Tap)' | 'Google OAuth 2.0' | 'Work Email & Password' | 'Mobile Passkey QR';
 }
 
 const MAX_LENGTHS = {
-  name: 100,
   email: 150,
-  company: 120,
   password: 128,
+  company: 120,
 } as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const ROLE_OPTIONS = [
-  { value: 'platform-eng', label: 'AI / Platform Engineering', tag: 'INFRA_ENG' },
-  { value: 'security-gov', label: 'CISO / Security & Governance', tag: 'SEC_GOV' },
-  { value: 'architect', label: 'Enterprise Architect', tag: 'SYS_ARCH' },
-  { value: 'product-ops', label: 'Product / AI Operations', tag: 'PROD_OPS' },
-] as const;
-
 const INITIAL_VALUES: AuthFormValues = {
-  name: '',
   email: '',
-  company: '',
-  role: 'platform-eng',
   password: '',
-  acceptTerms: false,
-  rememberDevice: true,
+  company: '',
   website: '',
 };
 
-const SECURITY_ASSURANCES = [
+const QUICK_GOOGLE_ACCOUNTS = [
   {
-    title: 'Google OAuth 2.0 (PKCE-Ready)',
-    desc: 'Federated sign-in flow prepared for Google Identity Services, Supabase Auth, or enterprise SAML/OIDC.',
+    name: 'Priya Nair',
+    email: 'priya.nair@enterprise-ai.com',
+    company: 'Enterprise AI Corp',
+    initials: 'PN',
+    avatarBg: 'bg-[#1D63D8]',
   },
   {
-    title: 'Zero Client-Side Secret Storage',
-    desc: 'Passwords are never written to localStorage, cookies, URLs, or browser telemetry.',
+    name: 'Arjun Mehta',
+    email: 'arjun.mehta@acme-cloud.io',
+    company: 'Acme Cloud Financial',
+    initials: 'AM',
+    avatarBg: 'bg-[#0F766E]',
   },
-  {
-    title: 'Tenant & Role Isolation',
-    desc: 'New accounts capture organization and engineering role context for RBAC workspace provisioning.',
-  },
+] as const;
+
+// Deterministic 15x15 vector QR matrix with standard finder patterns and center brand clearance
+const QR_MATRIX: number[][] = [
+  [1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1],
+  [1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1],
+  [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1],
+  [1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+  [1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1],
+  [0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0],
+  [1, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0],
+  [0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1],
+  [1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1],
+  [0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0],
+  [1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1],
+  [1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0],
+  [1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1],
+  [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1],
+  [1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1],
 ];
 
-function getPasswordStrength(password: string): { score: number; label: string } {
-  if (!password) return { score: 0, label: 'Enter at least 10 characters' };
-  let score = 0;
-  if (password.length >= 10) score += 1;
-  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
-  if (/\d/.test(password)) score += 1;
-  if (/[^A-Za-z0-9]/.test(password)) score += 1;
-
-  if (score <= 1) return { score: 1, label: 'Weak — add uppercase, numbers, and symbols' };
-  if (score === 2) return { score: 2, label: 'Fair — add numbers or special characters' };
-  if (score === 3) return { score: 3, label: 'Strong — enterprise policy compliant' };
-  return { score: 4, label: 'Very Strong — hardware/SSO grade entropy' };
-}
-
-function GoogleLogo() {
+function GoogleLogo({ size = 18 }: { size?: number }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
       <path
         fill="#4285F4"
         d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.88Z"
@@ -126,92 +114,105 @@ function GoogleLogo() {
   );
 }
 
+function InstantLoginQrCard({ onSimulateScan }: { onSimulateScan: () => void }) {
+  return (
+    <div className="flex flex-col items-center justify-center text-center gap-4">
+      <div className="relative p-3.5 rounded-2xl bg-white border border-light-outline-variant/60 shadow-sm">
+        <svg
+          width="156"
+          height="156"
+          viewBox="0 0 15 15"
+          shapeRendering="crispEdges"
+          aria-label="Instant sign-in QR code"
+          className="block"
+        >
+          <rect width="15" height="15" fill="#FFFFFF" />
+          {QR_MATRIX.map((row, y) =>
+            row.map((cell, x) =>
+              cell === 1 ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="#0B0E17" /> : null
+            )
+          )}
+        </svg>
+
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="p-1 rounded-lg bg-white shadow-sm border border-black/10">
+            <BrandMark size={24} />
+          </div>
+        </div>
+      </div>
+
+      <p className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface max-w-[205px] leading-snug">
+        Or, <strong className="font-semibold">log in instantly</strong> by scanning code with your phone
+      </p>
+
+      <button
+        type="button"
+        onClick={onSimulateScan}
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant/70 dark:border-dark-outline-variant/60 font-mono text-mono-sm text-light-primary dark:text-dark-primary hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change"
+      >
+        <QrCode className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>TEST MOBILE PASSKEY SCAN</span>
+      </button>
+    </div>
+  );
+}
+
 export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: AuthViewProps) {
   const [values, setValues] = useState<AuthFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<AuthFormErrors>({});
   const [showPassword, setShowPassword] = useState(false);
-  const [isRoleOpen, setIsRoleOpen] = useState(false);
+  const [showPasswordHint, setShowPasswordHint] = useState(false);
+  const [showOrgHint, setShowOrgHint] = useState(false);
+  const [forgotSent, setForgotSent] = useState(false);
+  const [showOneTap, setShowOneTap] = useState(true);
   const [showGoogleModal, setShowGoogleModal] = useState(false);
   const [googleEmailInput, setGoogleEmailInput] = useState('');
   const [googleEmailError, setGoogleEmailError] = useState('');
   const [authenticatedUser, setAuthenticatedUser] = useState<AuthenticatedProfile | null>(null);
-  const roleDropdownRef = useRef<HTMLDivElement>(null);
 
   const isSignup = mode === 'signup';
-  const googleClientConfigured = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
-  const selectedRole = ROLE_OPTIONS.find((item) => item.value === values.role) ?? ROLE_OPTIONS[0];
-  const strength = getPasswordStrength(values.password);
 
   useEffect(() => {
     setErrors({});
-    setIsRoleOpen(false);
+    setForgotSent(false);
+    setShowPasswordHint(false);
+    setShowOrgHint(false);
     setValues((prev) => ({ ...prev, password: '' }));
   }, [mode]);
 
-  useEffect(() => {
-    if (!isRoleOpen) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      if (roleDropdownRef.current && !roleDropdownRef.current.contains(event.target as Node)) {
-        setIsRoleOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsRoleOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isRoleOpen]);
-
   const inputClass = (hasError?: boolean) =>
-    `w-full rounded bg-light-surface-container dark:bg-dark-surface-container-lowest border px-3.5 py-2.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline focus:outline-none focus:ring-1 ${
+    `w-full rounded-2xl bg-light-surface dark:bg-dark-surface-container-lowest border px-4 py-3 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-outline dark:placeholder:text-dark-outline transition-colors duration-state-change focus:outline-none focus:ring-2 ${
       hasError
-        ? 'border-light-error dark:border-dark-error focus:border-light-error dark:focus:border-dark-error focus:ring-light-error dark:focus:ring-dark-error'
-        : 'border-light-outline-variant dark:border-dark-outline-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary'
+        ? 'border-light-error dark:border-dark-error focus:border-light-error dark:focus:border-dark-error focus:ring-light-error/30 dark:focus:ring-dark-error/30'
+        : 'border-light-outline-variant dark:border-dark-outline-variant focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary/30 dark:focus:ring-dark-primary/30'
     }`;
 
   const validate = (): AuthFormErrors => {
     const nextErrors: AuthFormErrors = {};
     const trimmedEmail = values.email.trim();
-    const trimmedName = values.name.trim();
     const trimmedCompany = values.company.trim();
-
-    if (isSignup) {
-      if (!trimmedName) {
-        nextErrors.name = 'Please enter your full name.';
-      } else if (trimmedName.length > MAX_LENGTHS.name) {
-        nextErrors.name = `Full name must be ${MAX_LENGTHS.name} characters or fewer.`;
-      }
-
-      if (!trimmedCompany) {
-        nextErrors.company = 'Please enter your company or organization name.';
-      } else if (trimmedCompany.length > MAX_LENGTHS.company) {
-        nextErrors.company = `Company name must be ${MAX_LENGTHS.company} characters or fewer.`;
-      }
-    }
 
     if (!trimmedEmail) {
       nextErrors.email = 'Please enter your work email.';
     } else if (trimmedEmail.length > MAX_LENGTHS.email || !EMAIL_PATTERN.test(trimmedEmail)) {
-      nextErrors.email = 'Please enter a valid work email address.';
+      nextErrors.email = 'Please enter a valid email address.';
     }
 
     const minPwdLength = isSignup ? 10 : 8;
     if (!values.password) {
       nextErrors.password = 'Please enter your password.';
     } else if (values.password.length < minPwdLength) {
-      nextErrors.password = `Password must be at least ${minPwdLength} characters.`;
+      nextErrors.password = `Use ${minPwdLength} or more letters, numbers and symbols.`;
     } else if (values.password.length > MAX_LENGTHS.password) {
       nextErrors.password = `Password must be ${MAX_LENGTHS.password} characters or fewer.`;
     }
 
-    if (isSignup && !values.acceptTerms) {
-      nextErrors.acceptTerms = 'Please acknowledge the enterprise privacy notice to continue.';
+    if (isSignup) {
+      if (!trimmedCompany) {
+        nextErrors.company = 'Please enter your company or workspace name.';
+      } else if (trimmedCompany.length > MAX_LENGTHS.company) {
+        nextErrors.company = `Company name must be ${MAX_LENGTHS.company} characters or fewer.`;
+      }
     }
 
     return nextErrors;
@@ -220,7 +221,7 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    // Silently drop automated bot submissions populating the honeypot field
+    // Silently ignore automated bot submissions filling the hidden honeypot
     if (values.website.trim().length > 0) {
       return;
     }
@@ -230,19 +231,34 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
     if (Object.keys(validationErrors).length > 0) return;
 
     const cleanEmail = values.email.trim();
-    const fallbackName = cleanEmail.split('@')[0]?.replace(/[._-]+/g, ' ') || 'Enterprise User';
+    const derivedName =
+      cleanEmail
+        .split('@')[0]
+        ?.split(/[._-]+/)
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ') || 'Enterprise User';
 
     setAuthenticatedUser({
-      name: isSignup ? values.name.trim() : fallbackName,
+      name: derivedName,
       email: cleanEmail,
-      company: isSignup ? values.company.trim() : 'Verified Workspace',
-      role: isSignup ? selectedRole.label : 'Control Plane Member',
+      company: isSignup ? values.company.trim() : cleanEmail.split('@')[1] || 'Verified Workspace',
       provider: 'Work Email & Password',
     });
     setValues((prev) => ({ ...prev, password: '' }));
   };
 
-  const handleGoogleContinue = () => {
+  const handleDirectOneTapSignIn = (account: (typeof QUICK_GOOGLE_ACCOUNTS)[number]) => {
+    setAuthenticatedUser({
+      name: account.name,
+      email: account.email,
+      company: account.company,
+      provider: 'Google OAuth (One-Tap)',
+    });
+    setShowGoogleModal(false);
+  };
+
+  const handleOpenGoogleDialog = () => {
     setGoogleEmailError('');
     setGoogleEmailInput(values.email.trim());
     setShowGoogleModal(true);
@@ -256,21 +272,30 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
       return;
     }
 
-    const localPart = targetEmail.split('@')[0] ?? 'Google User';
-    const formattedName = localPart
-      .split(/[._-]+/)
-      .filter(Boolean)
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(' ');
+    const formattedName =
+      targetEmail
+        .split('@')[0]
+        ?.split(/[._-]+/)
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ') || 'Google Workspace User';
 
     setAuthenticatedUser({
-      name: values.name.trim() || formattedName || 'Google Workspace User',
+      name: formattedName,
       email: targetEmail,
       company: values.company.trim() || targetEmail.split('@')[1] || 'Google Workspace',
-      role: selectedRole.label,
       provider: 'Google OAuth 2.0',
     });
     setShowGoogleModal(false);
+  };
+
+  const handleSimulateQrLogin = () => {
+    setAuthenticatedUser({
+      name: 'Verified Passkey Session',
+      email: 'security-lead@enterprise-ai.com',
+      company: 'Hardware Passkey Workspace',
+      provider: 'Mobile Passkey QR',
+    });
   };
 
   const handleSignOut = () => {
@@ -278,525 +303,515 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
     setValues(INITIAL_VALUES);
     setErrors({});
     setShowPassword(false);
+    setShowOneTap(true);
   };
 
   return (
-    <section className="relative overflow-hidden bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40">
-      <div className="pointer-events-none absolute inset-0 infra-grid-bg opacity-60" aria-hidden="true" />
+    <section className="relative min-h-[calc(100vh-4rem)] flex items-center justify-center py-10 sm:py-14 px-gutter-lg bg-light-surface-container-low dark:bg-dark-surface overflow-hidden">
+      {/* Ambient grid + soft vignette inspired by modal overlay login surfaces */}
+      <div className="pointer-events-none absolute inset-0 infra-grid-bg opacity-65" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-light-surface/40 to-light-surface/80 dark:via-dark-surface/40 dark:to-dark-surface/90"
+        aria-hidden="true"
+      />
 
-      <div className="relative max-w-7xl mx-auto px-gutter-lg lg:px-gutter-xl py-12 lg:py-20">
+      {/* Top-Right Google One-Tap Card (matches Screenshot 1 behavior) */}
+      {!authenticatedUser && showOneTap && (
+        <aside
+          aria-label="Google One-Tap quick sign in"
+          className="hidden sm:flex fixed top-20 right-4 lg:right-6 z-40 w-[320px] flex-col rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl overflow-hidden animate-panel-swap"
+        >
+          <div className="px-4 py-2.5 flex items-center justify-between gap-2 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/50">
+            <div className="flex items-center gap-2 min-w-0">
+              <GoogleLogo size={16} />
+              <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                Continue to ritvam.ai with Google
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowOneTap(false)}
+              aria-label="Dismiss Google One-Tap prompt"
+              className="w-6 h-6 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="p-2 flex flex-col gap-1">
+            {QUICK_GOOGLE_ACCOUNTS.map((account) => (
+              <button
+                key={account.email}
+                type="button"
+                onClick={() => handleDirectOneTapSignIn(account)}
+                className="w-full rounded-xl px-2.5 py-2 flex items-center gap-3 text-left hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`w-8 h-8 rounded-full ${account.avatarBg} text-white font-label text-label-md flex items-center justify-center shrink-0`}
+                >
+                  {account.initials}
+                </span>
+                <span className="flex flex-col min-w-0">
+                  <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+                    {account.name}
+                  </span>
+                  <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                    {account.email}
+                  </span>
+                </span>
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={handleOpenGoogleDialog}
+              className="mt-0.5 w-full rounded-xl px-3 py-2 text-left font-label text-label-md text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
+            >
+              Use another Google account
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* Main Centered Auth Card */}
+      <div
+        className={`relative z-10 w-full rounded-3xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shadow-2xl animate-modal-in ${
+          authenticatedUser || isSignup ? 'max-w-[440px]' : 'max-w-[760px]'
+        }`}
+      >
+        {/* Close X Button (Top-Right, matching Screenshot 2 & modal flow) */}
         <button
           type="button"
           onClick={onBackHome}
-          className="inline-flex items-center gap-1.5 font-label text-label-md text-light-primary dark:text-dark-primary hover:underline mb-8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary rounded-sm"
+          aria-label="Close sign in and return to landing page"
+          className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full inline-flex items-center justify-center text-light-on-surface dark:text-dark-on-surface bg-light-surface-container/70 dark:bg-dark-surface-container-high/80 border border-light-outline-variant/60 dark:border-dark-outline-variant/50 hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
         >
-          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Back to Platform Overview</span>
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start animate-fade-up">
-          {/* Left Context & Security Column */}
-          <div className="lg:col-span-5 flex flex-col items-start gap-5">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant/80 dark:border-dark-outline-variant/70 text-light-primary dark:text-dark-primary font-mono text-mono-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
-              <span>IDENTITY PLANE // OAUTH 2.0</span>
-            </span>
+        {authenticatedUser ? (
+          <div className="p-7 sm:p-9 flex flex-col items-center text-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-success-container text-on-success-container flex items-center justify-center">
+              <UserCheck className="w-6 h-6" aria-hidden="true" />
+            </div>
 
-            <h1 className="font-display text-display-lg-mobile md:text-display-md text-light-on-surface dark:text-dark-on-surface text-balance">
-              {isSignup
-                ? 'Provision your governed AI workspace.'
-                : 'Sign in to the Ritvam control plane.'}
-            </h1>
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-mono-sm text-success">AUTHENTICATED // PROTOTYPE SESSION</span>
+              <h1 className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
+                Welcome, {authenticatedUser.name}
+              </h1>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Signed in directly via <strong>{authenticatedUser.provider}</strong>
+              </p>
+            </div>
 
-            <p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty">
-              {isSignup
-                ? 'Register your customer organization profile or onboard instantly with Google OAuth 2.0 to access policy templates, audit telemetry, and VPC guides.'
-                : 'Authenticate with Google Workspace OAuth or your registered enterprise credentials to continue.'}
-            </p>
-
-            <div className="w-full mt-2 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant/70 dark:border-dark-outline-variant/60 p-5 flex flex-col gap-4">
-              <div className="flex items-center justify-between border-b border-light-outline-variant/50 dark:border-dark-outline-variant/40 pb-2.5">
-                <span className="font-mono text-mono-sm text-light-primary dark:text-dark-primary">
-                  AUTH_SECURITY_POSTURE
+            <div className="w-full rounded-2xl bg-light-surface-container dark:bg-dark-surface-container-lowest border border-light-outline-variant/70 dark:border-dark-outline-variant/60 p-4 text-left flex flex-col gap-2.5">
+              <div>
+                <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline block">
+                  WORK EMAIL
                 </span>
-                <ShieldCheck className="w-4 h-4 text-success" aria-hidden="true" />
+                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface break-all">
+                  {authenticatedUser.email}
+                </span>
               </div>
-
-              <div className="flex flex-col gap-3.5">
-                {SECURITY_ASSURANCES.map((item) => (
-                  <div key={item.title} className="flex flex-col gap-0.5">
-                    <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                      {item.title}
-                    </span>
-                    <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                      {item.desc}
-                    </p>
-                  </div>
-                ))}
+              <div>
+                <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline block">
+                  ORGANIZATION
+                </span>
+                <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                  {authenticatedUser.company}
+                </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-body-sm font-body text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              <span>Need custom SAML 2.0 / Okta SSO?</span>
+            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              This prototype signs in cleanly in-memory with zero client-side password storage. Connect Google Cloud
+              Client ID or Supabase/Auth0 to persist sessions.
+            </p>
+
+            <div className="w-full flex flex-col gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={onOpenDemoModal}
-                className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline"
+                onClick={onBackHome}
+                className="w-full py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container transition-colors duration-state-change"
               >
-                Request Enterprise Setup
+                Continue to Ritvam Control Plane
+              </button>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="w-full py-2.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface font-label text-label-md"
+              >
+                Switch Account / Sign Out
               </button>
             </div>
           </div>
+        ) : !isSignup ? (
+          /* ================= LOGIN CARD (Screenshot 1 Layout) ================= */
+          <div className="grid grid-cols-1 md:grid-cols-12">
+            {/* Left Column: Email, Password, Log in, OR, Continue with Google */}
+            <div className="md:col-span-7 p-7 sm:p-9 flex flex-col items-start">
+              <div className="mb-4 p-2 rounded-2xl bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/50">
+                <BrandMark size={30} />
+              </div>
 
-          {/* Right Interactive Auth Card */}
-          <div className="lg:col-span-7 flex justify-center lg:justify-end">
-            <div className="w-full max-w-xl rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-6 md:p-8 shadow-xl">
-              {!authenticatedUser ? (
-                <>
-                  {/* Login / Sign Up Switcher */}
-                  <div
-                    role="tablist"
-                    aria-label="Authentication mode"
-                    className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-light-surface-container dark:bg-dark-surface-container-lowest border border-light-outline-variant/70 dark:border-dark-outline-variant/60 mb-6"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={!isSignup}
-                      onClick={() => onSwitchMode('login')}
-                      className={`py-2 px-3 rounded-lg font-label text-label-lg transition-colors duration-state-change ${
-                        !isSignup
-                          ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm'
-                          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                      }`}
-                    >
-                      Sign In
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={isSignup}
-                      onClick={() => onSwitchMode('signup')}
-                      className={`py-2 px-3 rounded-lg font-label text-label-lg transition-colors duration-state-change ${
-                        isSignup
-                          ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shadow-sm'
-                          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface'
-                      }`}
-                    >
-                      Create Account
-                    </button>
-                  </div>
+              <h1 className="font-display text-headline-sm sm:text-headline-md text-light-on-surface dark:text-dark-on-surface leading-tight">
+                Welcome to Ritvam AI
+              </h1>
+              <p className="mt-1 mb-5 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Log in to govern your enterprise AI stack
+              </p>
 
-                  {/* Google OAuth Button */}
-                  <div className="flex flex-col gap-2">
-                    <button
-                      type="button"
-                      onClick={handleGoogleContinue}
-                      className="w-full rounded bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary px-4 py-3 flex items-center justify-between gap-3 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
-                    >
-                      <span className="inline-flex items-center gap-3">
-                        <GoogleLogo />
-                        <span className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">
-                          {isSignup ? 'Sign up with Google' : 'Continue with Google'}
-                        </span>
-                      </span>
-                      <span className="px-2 py-0.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container border border-light-outline-variant/60 dark:border-dark-outline-variant/50 font-mono text-mono-sm text-light-primary dark:text-dark-primary">
-                        OAUTH 2.0
-                      </span>
-                    </button>
-                    <p className="font-mono text-mono-sm text-light-outline dark:text-dark-outline">
-                      {googleClientConfigured
-                        ? 'Google OAuth Client ID detected // ready for Workspace SSO'
-                        : 'OAuth 2.0 ready // set VITE_GOOGLE_CLIENT_ID or connect Supabase/Auth0 to go live'}
+              <form onSubmit={handleSubmit} noValidate className="w-full flex flex-col gap-3">
+                {/* Hidden honeypot field */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="login-website">Website</label>
+                  <input
+                    id="login-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={values.website}
+                    onChange={(e) => setValues((prev) => ({ ...prev, website: e.target.value }))}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="login-email" className="sr-only">
+                    Email
+                  </label>
+                  <input
+                    id="login-email"
+                    name="email"
+                    type="email"
+                    maxLength={MAX_LENGTHS.email}
+                    autoComplete="email"
+                    value={values.email}
+                    onChange={(e) => setValues((prev) => ({ ...prev, email: e.target.value }))}
+                    aria-invalid={Boolean(errors.email)}
+                    placeholder="Email"
+                    className={inputClass(Boolean(errors.email))}
+                  />
+                  {errors.email && (
+                    <p role="alert" className="mt-1 px-1 font-body text-body-sm text-light-error dark:text-dark-error">
+                      {errors.email}
                     </p>
-                  </div>
+                  )}
+                </div>
 
-                  {/* Divider */}
-                  <div className="relative my-6 flex items-center justify-center">
-                    <div className="w-full border-t border-light-outline-variant/70 dark:border-dark-outline-variant/60" />
-                    <span className="absolute px-3 bg-light-surface-container-lowest dark:bg-dark-surface-container font-mono text-mono-sm text-light-outline dark:text-dark-outline">
-                      OR USE WORK EMAIL
+                <div>
+                  <label htmlFor="login-password" className="sr-only">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="login-password"
+                      name="password"
+                      type={showPassword ? 'text' : 'password'}
+                      maxLength={MAX_LENGTHS.password}
+                      autoComplete="current-password"
+                      value={values.password}
+                      onChange={(e) => setValues((prev) => ({ ...prev, password: e.target.value }))}
+                      aria-invalid={Boolean(errors.password)}
+                      placeholder="Password"
+                      className={`${inputClass(Boolean(errors.password))} pr-11`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                  {errors.password && (
+                    <p role="alert" className="mt-1 px-1 font-body text-body-sm text-light-error dark:text-dark-error">
+                      {errors.password}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col items-start gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setForgotSent(true)}
+                    className="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline"
+                  >
+                    Forgot your password?
+                  </button>
+                  {forgotSent && (
+                    <span className="font-body text-body-sm text-success">
+                      Enterprise SSO / password resets are managed by your workspace security admin.
                     </span>
-                  </div>
+                  )}
+                </div>
 
-                  {/* Email + Customer Details Form */}
-                  <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-                    {/* Hidden honeypot field */}
-                    <div className="sr-only" aria-hidden="true">
-                      <label htmlFor="auth-website">Website</label>
-                      <input
-                        id="auth-website"
-                        name="website"
-                        type="text"
-                        tabIndex={-1}
-                        autoComplete="off"
-                        value={values.website}
-                        onChange={(e) => setValues((prev) => ({ ...prev, website: e.target.value }))}
-                      />
-                    </div>
+                <button
+                  type="submit"
+                  className="mt-1 w-full py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+                >
+                  Log in
+                </button>
+              </form>
 
-                    {isSignup && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="flex flex-col gap-1.5">
-                          <label
-                            htmlFor="auth-name"
-                            className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-                          >
-                            Full Name
-                          </label>
-                          <input
-                            id="auth-name"
-                            name="name"
-                            type="text"
-                            maxLength={MAX_LENGTHS.name}
-                            autoComplete="name"
-                            value={values.name}
-                            onChange={(e) => setValues((prev) => ({ ...prev, name: e.target.value }))}
-                            aria-invalid={Boolean(errors.name)}
-                            placeholder="Priya Nair"
-                            className={inputClass(Boolean(errors.name))}
-                          />
-                          {errors.name && (
-                            <p role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                              {errors.name}
-                            </p>
-                          )}
-                        </div>
+              <div className="w-full my-3.5 text-center font-label text-label-sm text-light-outline dark:text-dark-outline">
+                OR
+              </div>
 
-                        <div className="flex flex-col gap-1.5">
-                          <label
-                            htmlFor="auth-company"
-                            className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-                          >
-                            Company Name
-                          </label>
-                          <input
-                            id="auth-company"
-                            name="company"
-                            type="text"
-                            maxLength={MAX_LENGTHS.company}
-                            autoComplete="organization"
-                            value={values.company}
-                            onChange={(e) => setValues((prev) => ({ ...prev, company: e.target.value }))}
-                            aria-invalid={Boolean(errors.company)}
-                            placeholder="Acme Financial Corp"
-                            className={inputClass(Boolean(errors.company))}
-                          />
-                          {errors.company && (
-                            <p role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                              {errors.company}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    )}
+              <button
+                type="button"
+                onClick={handleOpenGoogleDialog}
+                className="w-full py-2.5 px-4 rounded-full bg-light-surface dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high flex items-center justify-center gap-3 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              >
+                <GoogleLogo />
+                <span>Continue with Google</span>
+              </button>
 
-                    <div className={isSignup ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : 'flex flex-col gap-4'}>
-                      <div className="flex flex-col gap-1.5">
-                        <label
-                          htmlFor="auth-email"
-                          className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-                        >
-                          Work Email
-                        </label>
-                        <input
-                          id="auth-email"
-                          name="email"
-                          type="email"
-                          maxLength={MAX_LENGTHS.email}
-                          autoComplete="email"
-                          value={values.email}
-                          onChange={(e) => setValues((prev) => ({ ...prev, email: e.target.value }))}
-                          aria-invalid={Boolean(errors.email)}
-                          placeholder="priya@enterprise.com"
-                          className={inputClass(Boolean(errors.email))}
-                        />
-                        {errors.email && (
-                          <p role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                            {errors.email}
-                          </p>
-                        )}
-                      </div>
+              <p className="mt-4 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                New to Ritvam AI?{' '}
+                <button
+                  type="button"
+                  onClick={() => onSwitchMode('signup')}
+                  className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface underline hover:text-light-primary dark:hover:text-dark-primary"
+                >
+                  Join for free
+                </button>
+              </p>
 
-                      {isSignup && (
-                        <div ref={roleDropdownRef} className="relative flex flex-col gap-1.5">
-                          <label
-                            id="auth-role-label"
-                            htmlFor="auth-role"
-                            className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-                          >
-                            Engineering Role
-                          </label>
-                          <button
-                            id="auth-role"
-                            type="button"
-                            aria-haspopup="listbox"
-                            aria-expanded={isRoleOpen}
-                            aria-labelledby="auth-role-label auth-role"
-                            onClick={() => setIsRoleOpen((prev) => !prev)}
-                            className={`group w-full rounded bg-light-surface-container dark:bg-dark-surface-container-lowest border pl-3.5 pr-2 py-2 flex items-center justify-between gap-2 text-left transition-colors duration-state-change focus:outline-none focus:ring-1 ${
-                              isRoleOpen
-                                ? 'border-light-primary dark:border-dark-primary ring-1 ring-light-primary dark:ring-dark-primary'
-                                : 'border-light-outline-variant dark:border-dark-outline-variant hover:border-light-outline dark:hover:border-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-light-primary dark:focus:ring-dark-primary'
-                            }`}
-                          >
-                            <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface truncate">
-                              {selectedRole.label}
-                            </span>
-                            <span
-                              aria-hidden="true"
-                              className={`shrink-0 w-7 h-7 rounded flex items-center justify-center border transition-colors duration-state-change ${
-                                isRoleOpen
-                                  ? 'bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border-light-primary dark:border-dark-primary'
-                                  : 'bg-light-surface-container-high dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border-light-outline-variant/70 dark:border-dark-outline-variant/60'
-                              }`}
-                            >
-                              <ChevronDown
-                                className={`w-4 h-4 transition-transform duration-surface-enter ${
-                                  isRoleOpen ? 'rotate-180' : ''
-                                }`}
-                              />
-                            </span>
-                          </button>
+              <p className="mt-3 font-body text-[11px] leading-relaxed text-light-outline dark:text-dark-outline">
+                <button type="button" onClick={onOpenDemoModal} className="underline hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                  Terms of Service
+                </button>{' '}
+                ·{' '}
+                <a href="/security" onClick={(e) => { e.preventDefault(); onOpenDemoModal(); }} className="underline hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                  Privacy Policy
+                </a>{' '}
+                · Zero-Data-Retention Notice
+              </p>
+            </div>
 
-                          {isRoleOpen && (
-                            <ul
-                              role="listbox"
-                              aria-labelledby="auth-role-label"
-                              className="animate-panel-swap absolute left-0 right-0 top-full mt-1.5 z-20 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-xl p-1.5 flex flex-col gap-1"
-                            >
-                              {ROLE_OPTIONS.map((option) => {
-                                const isSelected = option.value === values.role;
-                                return (
-                                  <li key={option.value} role="option" aria-selected={isSelected}>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setValues((prev) => ({ ...prev, role: option.value }));
-                                        setIsRoleOpen(false);
-                                      }}
-                                      className={`w-full rounded px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors duration-state-change ${
-                                        isSelected
-                                          ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
-                                          : 'text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container'
-                                      }`}
-                                    >
-                                      <div className="flex flex-col min-w-0">
-                                        <span className="font-label text-label-md truncate">{option.label}</span>
-                                        <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline">
-                                          {option.tag}
-                                        </span>
-                                      </div>
-                                      {isSelected && <Check className="w-4 h-4 text-success shrink-0" aria-hidden="true" />}
-                                    </button>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          )}
-                        </div>
-                      )}
-                    </div>
+            {/* Right Column: Instant QR Code Login */}
+            <div className="md:col-span-5 p-7 sm:p-8 border-t md:border-t-0 md:border-l border-light-outline-variant/60 dark:border-dark-outline-variant/50 bg-light-surface-container-low/60 dark:bg-dark-surface-container-low/50 rounded-b-3xl md:rounded-bl-none md:rounded-r-3xl flex flex-col items-center justify-center">
+              <InstantLoginQrCard onSimulateScan={handleSimulateQrLogin} />
+            </div>
+          </div>
+        ) : (
+          /* ================= SIGN UP CARD (Screenshot 2 Layout) ================= */
+          <div className="p-7 sm:p-9 flex flex-col items-start">
+            <div className="mb-4 p-2 rounded-2xl bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant/60 dark:border-dark-outline-variant/50">
+              <BrandMark size={32} />
+            </div>
 
-                    {/* Password Field */}
-                    <div className="flex flex-col gap-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor="auth-password"
-                          className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-                        >
-                          Password
-                        </label>
-                        {!isSignup && (
-                          <button
-                            type="button"
-                            onClick={onOpenDemoModal}
-                            className="font-body text-body-sm text-light-primary dark:text-dark-primary hover:underline"
-                          >
-                            Need SSO reset?
-                          </button>
-                        )}
-                      </div>
-                      <div className="relative">
-                        <input
-                          id="auth-password"
-                          name="password"
-                          type={showPassword ? 'text' : 'password'}
-                          maxLength={MAX_LENGTHS.password}
-                          autoComplete={isSignup ? 'new-password' : 'current-password'}
-                          value={values.password}
-                          onChange={(e) => setValues((prev) => ({ ...prev, password: e.target.value }))}
-                          aria-invalid={Boolean(errors.password)}
-                          placeholder={isSignup ? 'Minimum 10 characters' : 'Enter your password'}
-                          className={`${inputClass(Boolean(errors.password))} pr-11`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword((prev) => !prev)}
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
-                          aria-pressed={showPassword}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="w-4 h-4" aria-hidden="true" />
-                          ) : (
-                            <Eye className="w-4 h-4" aria-hidden="true" />
-                          )}
-                        </button>
-                      </div>
+            <h1 className="font-display text-headline-sm sm:text-headline-md text-light-on-surface dark:text-dark-on-surface leading-tight">
+              Welcome to Ritvam AI
+            </h1>
+            <p className="mt-1 mb-5 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Create your enterprise workspace account
+            </p>
 
-                      {isSignup && (
-                        <div className="flex flex-col gap-1 pt-0.5">
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {[1, 2, 3, 4].map((step) => (
-                              <span
-                                key={step}
-                                className={`h-1 rounded-full transition-colors duration-state-change ${
-                                  strength.score >= step
-                                    ? strength.score >= 3
-                                      ? 'bg-success'
-                                      : 'bg-light-primary dark:bg-dark-primary'
-                                    : 'bg-light-outline-variant/50 dark:bg-dark-outline-variant/50'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                          <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline">
-                            {strength.label}
-                          </span>
-                        </div>
-                      )}
+            <form onSubmit={handleSubmit} noValidate className="w-full flex flex-col gap-3">
+              {/* Hidden honeypot field */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="signup-website">Website</label>
+                <input
+                  id="signup-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={values.website}
+                  onChange={(e) => setValues((prev) => ({ ...prev, website: e.target.value }))}
+                />
+              </div>
 
-                      {errors.password && (
-                        <p role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                          {errors.password}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Checkbox */}
-                    {isSignup ? (
-                      <div className="flex flex-col gap-1">
-                        <label className="inline-flex items-start gap-2.5 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={values.acceptTerms}
-                            onChange={(e) => setValues((prev) => ({ ...prev, acceptTerms: e.target.checked }))}
-                            className="mt-1 w-4 h-4 rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary"
-                          />
-                          <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                            I acknowledge the Zero-Data-Retention architecture and Enterprise Security Terms.
-                          </span>
-                        </label>
-                        {errors.acceptTerms && (
-                          <p role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                            {errors.acceptTerms}
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <label className="inline-flex items-center gap-2.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={values.rememberDevice}
-                          onChange={(e) => setValues((prev) => ({ ...prev, rememberDevice: e.target.checked }))}
-                          className="w-4 h-4 rounded border-light-outline-variant dark:border-dark-outline-variant text-light-primary focus:ring-light-primary"
-                        />
-                        <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          Trust this browser session for enterprise SSO
-                        </span>
-                      </label>
-                    )}
-
-                    <button
-                      type="submit"
-                      className="group mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
-                    >
-                      <Lock className="w-4 h-4" aria-hidden="true" />
-                      <span>{isSignup ? 'Create Customer Account' : 'Sign In to Control Plane'}</span>
-                      <ArrowRight
-                        className="w-4 h-4 transition-transform duration-state-change group-hover:translate-x-0.5"
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </form>
-                </>
-              ) : (
-                <div className="flex flex-col items-start gap-4 py-2">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-success-container text-on-success-container font-mono text-mono-sm">
-                    <UserCheck className="w-4 h-4" aria-hidden="true" />
-                    <span>AUTH SESSION VALIDATED (PROTOTYPE)</span>
-                  </div>
-
-                  <h2 className="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">
-                    Welcome, {authenticatedUser.name}
-                  </h2>
-
-                  <div className="w-full rounded-xl bg-light-surface-container dark:bg-dark-surface-container-lowest border border-light-outline-variant/80 dark:border-dark-outline-variant/60 p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline block">
-                        PROVIDER
-                      </span>
-                      <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                        {authenticatedUser.provider}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline block">
-                        WORK EMAIL
-                      </span>
-                      <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface break-all">
-                        {authenticatedUser.email}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline block">
-                        ORGANIZATION
-                      </span>
-                      <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                        {authenticatedUser.company}
-                      </span>
-                    </div>
-                    <div>
-                      <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline block">
-                        ROLE SCOPE
-                      </span>
-                      <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                        {authenticatedUser.role}
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                    Frontend prototype validated locally with zero password storage. Connect your Google OAuth
-                    Client ID (<code className="font-mono">VITE_GOOGLE_CLIENT_ID</code>) or Supabase / Auth0
-                    backend to persist customer sessions across reloads.
+              <div>
+                <label htmlFor="signup-email" className="sr-only">
+                  Enter your email
+                </label>
+                <input
+                  id="signup-email"
+                  name="email"
+                  type="email"
+                  maxLength={MAX_LENGTHS.email}
+                  autoComplete="email"
+                  value={values.email}
+                  onChange={(e) => setValues((prev) => ({ ...prev, email: e.target.value }))}
+                  aria-invalid={Boolean(errors.email)}
+                  placeholder="Enter your work email"
+                  className={inputClass(Boolean(errors.email))}
+                />
+                {errors.email && (
+                  <p role="alert" className="mt-1 px-1 font-body text-body-sm text-light-error dark:text-dark-error">
+                    {errors.email}
                   </p>
+                )}
+              </div>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div>
+                <label htmlFor="signup-password" className="sr-only">
+                  Create a password
+                </label>
+                <div className="relative">
+                  <input
+                    id="signup-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    maxLength={MAX_LENGTHS.password}
+                    autoComplete="new-password"
+                    value={values.password}
+                    onChange={(e) => setValues((prev) => ({ ...prev, password: e.target.value }))}
+                    aria-invalid={Boolean(errors.password)}
+                    placeholder="Create a password"
+                    className={`${inputClass(Boolean(errors.password))} pr-20`}
+                  />
+                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
                     <button
                       type="button"
-                      onClick={onBackHome}
-                      className="px-4 py-2 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md"
+                      onClick={() => setShowPasswordHint((prev) => !prev)}
+                      aria-label="Password security requirements"
+                      aria-expanded={showPasswordHint}
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                     >
-                      Continue to Platform
+                      <Info className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
-                      onClick={handleSignOut}
-                      className="px-4 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
                     >
-                      Sign Out / Switch Account
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="w-4 h-4" aria-hidden="true" />
+                      )}
                     </button>
                   </div>
                 </div>
-              )}
+                <p className="mt-1 px-1 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {showPasswordHint
+                    ? 'Policy: 10+ characters recommended, mixed case, numbers & zero local storage.'
+                    : 'Use 10 or more letters, numbers and symbols'}
+                </p>
+                {errors.password && (
+                  <p role="alert" className="mt-1 px-1 font-body text-body-sm text-light-error dark:text-dark-error">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="signup-company" className="sr-only">
+                  Enter your organization
+                </label>
+                <div className="relative">
+                  <input
+                    id="signup-company"
+                    name="company"
+                    type="text"
+                    maxLength={MAX_LENGTHS.company}
+                    autoComplete="organization"
+                    value={values.company}
+                    onChange={(e) => setValues((prev) => ({ ...prev, company: e.target.value }))}
+                    aria-invalid={Boolean(errors.company)}
+                    placeholder="Enter your company name"
+                    className={`${inputClass(Boolean(errors.company))} pr-20`}
+                  />
+                  <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowOrgHint((prev) => !prev)}
+                      aria-label="Why we ask for company name"
+                      aria-expanded={showOrgHint}
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+                    >
+                      <Info className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <span
+                      aria-hidden="true"
+                      className="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                    >
+                      <Building2 className="w-4 h-4" />
+                    </span>
+                  </div>
+                </div>
+                {showOrgHint && (
+                  <p className="mt-1 px-1 font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Used to scope tenant isolation and regional VPC policy defaults.
+                  </p>
+                )}
+                {errors.company && (
+                  <p role="alert" className="mt-1 px-1 font-body text-body-sm text-light-error dark:text-dark-error">
+                    {errors.company}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="mt-1.5 w-full py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-on-primary-container dark:hover:text-dark-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+              >
+                Continue
+              </button>
+            </form>
+
+            <div className="w-full my-3.5 text-center font-label text-label-sm text-light-outline dark:text-dark-outline">
+              OR
             </div>
+
+            <button
+              type="button"
+              onClick={handleOpenGoogleDialog}
+              className="w-full py-2.5 px-4 rounded-full bg-light-surface dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high flex items-center justify-center gap-3 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
+            >
+              <GoogleLogo />
+              <span>Continue with Google</span>
+            </button>
+
+            <div className="mt-5 flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <p>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => onSwitchMode('login')}
+                  className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface underline hover:text-light-primary dark:hover:text-dark-primary"
+                >
+                  Log in
+                </button>
+              </p>
+              <p>
+                Are you an enterprise team?{' '}
+                <button
+                  type="button"
+                  onClick={onOpenDemoModal}
+                  className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface underline hover:text-light-primary dark:hover:text-dark-primary"
+                >
+                  Get started here
+                </button>
+              </p>
+            </div>
+
+            <p className="mt-4 font-body text-[11px] leading-relaxed text-light-outline dark:text-dark-outline">
+              By continuing, you agree to Ritvam AI&apos;s{' '}
+              <button type="button" onClick={onOpenDemoModal} className="underline">
+                Terms of Service
+              </button>{' '}
+              and acknowledge you&apos;ve read our Zero-Data-Retention Privacy Notice.
+            </p>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Google OAuth Preview Dialog */}
+      {/* Google Account Chooser Modal (opened by clicking "Continue with Google" or "Use another Google account") */}
       {showGoogleModal && (
         <div
           role="dialog"
@@ -807,61 +822,88 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
           }}
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-surface-container-lowest/80 backdrop-blur-sm"
         >
-          <div className="animate-modal-in w-full max-w-md rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-6 shadow-2xl flex flex-col gap-4">
-            <div className="flex items-center gap-3 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/50 pb-3">
-              <GoogleLogo />
-              <div>
-                <h2
-                  id="google-oauth-title"
-                  className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface"
-                >
-                  Sign in with Google
-                </h2>
-                <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline">
-                  OAUTH 2.0 CONSENT // SCOPES: openid, email, profile
-                </span>
+          <div className="animate-modal-in w-full max-w-md rounded-3xl bg-light-surface-container-lowest dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-6 shadow-2xl flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/50 pb-3">
+              <div className="flex items-center gap-3">
+                <GoogleLogo size={20} />
+                <div>
+                  <h2
+                    id="google-oauth-title"
+                    className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface"
+                  >
+                    Sign in with Google
+                  </h2>
+                  <span className="font-mono text-mono-sm text-light-outline dark:text-dark-outline">
+                    Choose an account to continue to ritvam.ai
+                  </span>
+                </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowGoogleModal(false)}
+                aria-label="Close Google sign-in dialog"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
             </div>
 
-            <form onSubmit={handleConfirmGoogleOAuth} noValidate className="flex flex-col gap-3.5">
-              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                Choose a Google Workspace email to preview the customer OAuth sign-in flow locally:
-              </p>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="google-oauth-email"
-                  className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
-                >
-                  Google Account Email
-                </label>
-                <input
-                  id="google-oauth-email"
-                  type="email"
-                  maxLength={MAX_LENGTHS.email}
-                  value={googleEmailInput}
-                  onChange={(e) => setGoogleEmailInput(e.target.value)}
-                  placeholder="priya.nair@enterprise-ai.com"
-                  className={inputClass(Boolean(googleEmailError))}
-                />
-                {googleEmailError && (
-                  <p role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
-                    {googleEmailError}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
+            <div className="flex flex-col gap-1.5">
+              {QUICK_GOOGLE_ACCOUNTS.map((account) => (
                 <button
+                  key={account.email}
                   type="button"
-                  onClick={() => setShowGoogleModal(false)}
-                  className="px-4 py-2 rounded bg-light-surface-container dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+                  onClick={() => handleDirectOneTapSignIn(account)}
+                  className="w-full rounded-2xl px-3 py-2.5 flex items-center gap-3 text-left border border-light-outline-variant/60 dark:border-dark-outline-variant/50 hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high transition-colors duration-state-change"
                 >
-                  Cancel
+                  <span
+                    aria-hidden="true"
+                    className={`w-9 h-9 rounded-full ${account.avatarBg} text-white font-label text-label-md flex items-center justify-center shrink-0`}
+                  >
+                    {account.initials}
+                  </span>
+                  <span className="flex flex-col min-w-0">
+                    <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">
+                      {account.name}
+                    </span>
+                    <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                      {account.email}
+                    </span>
+                  </span>
                 </button>
+              ))}
+            </div>
+
+            <form onSubmit={handleConfirmGoogleOAuth} noValidate className="flex flex-col gap-3 pt-1 border-t border-light-outline-variant/50 dark:border-dark-outline-variant/40">
+              <label
+                htmlFor="google-oauth-email"
+                className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface"
+              >
+                Or enter another Google Workspace email
+              </label>
+              <input
+                id="google-oauth-email"
+                type="email"
+                maxLength={MAX_LENGTHS.email}
+                value={googleEmailInput}
+                onChange={(e) => setGoogleEmailInput(e.target.value)}
+                placeholder="name@company.com"
+                className={inputClass(Boolean(googleEmailError))}
+              />
+              {googleEmailError && (
+                <p role="alert" className="font-body text-body-sm text-light-error dark:text-dark-error">
+                  {googleEmailError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <span className="inline-flex items-center gap-1 font-mono text-mono-sm text-light-outline dark:text-dark-outline">
+                  <ShieldCheck className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                  OAUTH 2.0
+                </span>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md"
+                  className="px-5 py-2.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md"
                 >
                   Continue with Google
                 </button>
@@ -873,4 +915,3 @@ export function AuthView({ mode, onSwitchMode, onBackHome, onOpenDemoModal }: Au
     </section>
   );
 }
-
